@@ -5,6 +5,7 @@ import { WebSocketSnapshotSource } from './net/webSocketSnapshotSource';
 import { theme } from './theme';
 import { Camera } from './view/camera';
 import { FrameStats } from './view/frameStats';
+import { InfluenceView } from './view/influenceView';
 import { PeopleView } from './view/peopleView';
 import { PersonPanel } from './view/personPanel';
 import { QuartersView } from './view/quartersView';
@@ -49,7 +50,7 @@ source.subscribe((snapshot) => {
 
 const people = new PeopleView(app.renderer, source);
 const panel = new PersonPanel(document.getElementById('person')!, people, camera, source, source);
-const views: IView[] = [...createMapLayers(map), new QuartersView(map.quarters, document.getElementById('layers')!), new SupplyAreaView(source, document.getElementById('layers')!), people, new SitesView(source), panel];
+const views: IView[] = [...createMapLayers(map), new QuartersView(map.quarters, document.getElementById('layers')!), new InfluenceView(map.quarters, source),new SupplyAreaView(source, document.getElementById('layers')!), people, new SitesView(source), panel];
 new WorkerList(document.getElementById('workers')!, source);
 new SpeedControls(document.getElementById('speed')!, source, source);
 const world = new Container();

@@ -8,7 +8,15 @@ public sealed record Snapshot(
     IReadOnlyList<PersonSnapshot> People,
     IReadOnlyList<SiteSnapshot> Sites,
     IReadOnlyList<RouteSnapshot> Routes,
-    IReadOnlyList<WorkerSnapshot> Workers);
+    IReadOnlyList<WorkerSnapshot> Workers,
+    IReadOnlyList<CommunitySnapshot> Communities);
+
+/// <summary>How a community regards the viewing player, and what for.</summary>
+public sealed record CommunitySnapshot(
+    int Quarter,
+    int SupplyPoint,
+    double Influence,
+    IReadOnlyDictionary<string, double> Deeds);
 
 public readonly record struct RouteSnapshot(int Id, int From, int To);
 

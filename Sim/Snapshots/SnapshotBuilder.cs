@@ -3,7 +3,8 @@ using Kvartal.Sim.Systems;
 
 namespace Kvartal.Sim.Snapshots;
 
-public sealed class SnapshotBuilder(World world, IConsumptionSystem consumption) : ISnapshotBuilder
+public sealed class SnapshotBuilder(
+    World world, IConsumptionSystem consumption, IInfluenceSystem influence, PlayerId viewer) : ISnapshotBuilder
 {
     public Snapshot Build(long tick)
     {
@@ -37,7 +38,15 @@ public sealed class SnapshotBuilder(World world, IConsumptionSystem consumption)
                 p.Assignments.Select(Describe).ToArray()))
             .ToArray();
 
-        return new Snapshot(tick, people, sites, routes, workers);
+        var communities = world.Communities.Values
+            .Select(c => new CommunitySnapshot(
+                c.QuarterId,
+                c.SupplyPoint.Value,
+                influence.Of(c, viewer),
+                c.Memory.Where(m => m.Key.Player == viewer).ToDictionary(m => m.Key.Kind.ToString(), m => m.Value)))
+            .ToArray();
+
+        return new Snapshot(tick, people, sites, routes, workers, communities);
     }
 
     private static AssignmentSnapshot Describe(Assignment assignment) => assignment.Work switch

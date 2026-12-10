@@ -1,6 +1,6 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { uk } from '../i18n/uk';
-import type { ISnapshotSource, SiteSnapshot } from '../net/snapshot';
+import type { CommunitySnapshot, ISnapshotSource, SiteSnapshot } from '../net/snapshot';
 import { theme } from '../theme';
 import { nameOf } from './siteName';
 import type { IView, Viewport } from './view';
@@ -16,14 +16,16 @@ export class SitesView implements IView {
   private readonly markers = new Map<number, Marker>();
 
   constructor(source: ISnapshotSource) {
-    source.subscribe((snapshot) => snapshot.sites.forEach((site) => this.show(site)));
+    source.subscribe((snapshot) =>
+      snapshot.sites.forEach((site) => this.show(site, snapshot.communities.find((c) => c.supplyPoint === site.id))),
+    );
   }
 
   update(view: Viewport) {
     for (const marker of this.markers.values()) marker.container.scale.set(1 / view.scale);
   }
 
-  private show(site: SiteSnapshot) {
+  private show(site: SiteSnapshot, community?: CommunitySnapshot) {
     let marker = this.markers.get(site.id);
     if (!marker) {
       const color = site.headquarters ? theme.sites.headquarters : theme.sites.other;
@@ -46,6 +48,13 @@ export class SitesView implements IView {
       return `${uk.resources[id] ?? id} ${Math.floor(amount)}${limit}`;
     });
     const left = Object.entries(site.daysLeft).map(([id, days]) => uk.lasts(uk.resources[id] ?? id, days.toFixed(1)));
-    marker.label.text = [name, ...residents, ...stock, ...left].join('\n');
+    const regard: string[] = [];
+    if (community) {
+      regard.push(uk.influence(community.influence.toFixed(1)));
+      for (const [kind, points] of Object.entries(community.deeds)) {
+        regard.push(`  ${uk.deeds[kind] ?? kind} ${points >= 0 ? '+' : ''}${points.toFixed(1)}`);
+      }
+    }
+    marker.label.text = [name, ...residents, ...stock, ...left, ...regard].join('\n');
   }
 }

@@ -29,6 +29,15 @@ export interface Snapshot {
   sites: SiteSnapshot[];
   routes: { id: number; from: number; to: number }[];
   workers: WorkerSnapshot[];
+  communities: CommunitySnapshot[];
+}
+
+export interface CommunitySnapshot {
+  quarter: number;
+  supplyPoint: number;
+  /** 0 to 100. */
+  influence: number;
+  deeds: Record<string, number>;
 }
 
 export interface ISnapshotSource {

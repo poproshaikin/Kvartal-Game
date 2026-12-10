@@ -74,6 +74,9 @@ export const theme = {
     labelMinScale: 0.35,
   } as const,
 
+  // A quarter where the player has influence.
+  influence: { color: 0xff8c1a, minAlpha: 0.15, maxAlpha: 0.75 },
+
   // Streets a headquarters supplies; width in meters.
   supplyArea: { color: 0xffa726, width: 3, alpha: 0.65 },
 

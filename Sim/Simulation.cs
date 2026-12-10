@@ -7,7 +7,8 @@ public sealed class Simulation(
     IWorkSystem work,
     IMovementSystem movement,
     IProductionSystem production,
-    IConsumptionSystem consumption)
+    IConsumptionSystem consumption,
+    IInfluenceSystem influence)
 {
     /// <param name="dt">Game seconds.</param>
     public void Step(float dt)
@@ -16,5 +17,6 @@ public sealed class Simulation(
         movement.Step(dt);
         production.Step(dt);
         consumption.Step(dt);
+        influence.Step(dt);
     }
 }

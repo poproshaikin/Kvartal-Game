@@ -4,7 +4,7 @@ using Kvartal.Sim.PathFinding;
 
 namespace Kvartal.Sim.Systems;
 
-public sealed class HaulExecutor(World world, INavigator navigator) : IWorkExecutor
+public sealed class HaulExecutor(World world, INavigator navigator, IInfluenceSystem influence) : IWorkExecutor
 {
     public bool Handles(Work work) => work is Haul;
 
@@ -136,7 +136,9 @@ public sealed class HaulExecutor(World world, INavigator navigator) : IWorkExecu
         var resource = hauling.Haul.Resource;
         var cargo = new ResourceAmount(resource, person.Cargo.Get(resource));
         // What does not fit stays in hands.
-        var added = world.Sites[world.Routes[hauling.Haul.Route].To].Stock.Add(cargo);
+        var to = world.Sites[world.Routes[hauling.Haul.Route].To];
+        var added = to.Stock.Add(cargo);
+        influence.Delivered(to.Id, person.Owner, resource, added);
         person.Cargo.TryTake([cargo with { Amount = added }]);
         person.Current = null;
     }

@@ -47,19 +47,23 @@ const float walkingSpeed = 1.4f;
 const float supplyWalkSeconds = 10 * 60;
 var areas = new JsonAreaPublisher(world, new SupplyAreaBuilder(
     world, graph, new DijkstraReachCalculator(graph, locator, walkingSpeed), supplyWalkSeconds, walkingSpeed));
-IWorkExecutor[] executors = [new HaulExecutor(world, navigator), new DeliverExecutor(world, navigator)];
+// Liters per person per day: drinking, cooking and a poor wash.
+ResourceAmount[] needs = [new ResourceAmount(WaterDemo.Water, 10)];
+var influence = new InfluenceSystem(world, needs);
+IWorkExecutor[] executors = [new HaulExecutor(world, navigator, influence), new DeliverExecutor(world, navigator, influence)];
 var commands = new CommandQueue();
 var clients = new WebSocketClientHub(new JsonCommandReader(), commands);
-// Liters per person per day: drinking, cooking and a poor wash.
-var consumption = new ConsumptionSystem(world, [new ResourceAmount(WaterDemo.Water, 10)]);
+var consumption = new ConsumptionSystem(world, needs);
 builder.Services.AddHostedService(_ => new GameLoop(
     wander,
     new Simulation(
         new WorkSystem(world, executors),
         new MovementSystem(world),
         new ProductionSystem(world),
-        consumption),
-    new SnapshotBuilder(world, consumption),
+        consumption,
+        influence),
+    // One player for now.
+    new SnapshotBuilder(world, consumption, influence, new PlayerId(1)),
     new JsonSnapshotSerializer(),
     clients,
     commands,

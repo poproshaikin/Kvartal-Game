@@ -20,6 +20,7 @@ export interface Building {
 }
 
 export interface Quarter {
+  id: number;
   /** A point inside the quarter. */
   x: number;
   y: number;

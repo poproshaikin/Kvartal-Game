@@ -11,4 +11,7 @@ public sealed class Community
 
     /// <summary>The site the residents take supplies from.</summary>
     public required SiteId SupplyPoint { get; init; }
+
+    /// <summary>Points each player has earned or lost by each kind of deed.</summary>
+    public Dictionary<(PlayerId Player, DeedKind Kind), double> Memory { get; } = new();
 }

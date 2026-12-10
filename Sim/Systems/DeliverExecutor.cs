@@ -4,7 +4,7 @@ using Kvartal.Sim.PathFinding;
 
 namespace Kvartal.Sim.Systems;
 
-public sealed class DeliverExecutor(World world, INavigator navigator) : IWorkExecutor
+public sealed class DeliverExecutor(World world, INavigator navigator, IInfluenceSystem influence) : IWorkExecutor
 {
     // Amounts are fractional, so "all delivered" needs a tolerance.
     private const double Negligible = 1e-6;
@@ -110,6 +110,7 @@ public sealed class DeliverExecutor(World world, INavigator navigator) : IWorkEx
         var cargo = new ResourceAmount(trip.Resource, person.Cargo.Get(trip.Resource));
         // What does not fit stays in hands.
         var added = world.Sites[trip.To].Stock.Add(cargo);
+        influence.Delivered(trip.To, person.Owner, trip.Resource, added);
         person.Cargo.TryTake([cargo with { Amount = added }]);
         person.Current = null;
 
