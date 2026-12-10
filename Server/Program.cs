@@ -5,6 +5,7 @@ using Kvartal.Sim;
 using Kvartal.Sim.Commands;
 using Kvartal.Sim.Model;
 using Kvartal.Sim.PathFinding;
+using Kvartal.Sim.Power;
 using Kvartal.Sim.Quarters;
 using Kvartal.Sim.Snapshots;
 using Kvartal.Sim.Streets;
@@ -27,6 +28,16 @@ using (var map = File.OpenRead(mapPath))
 }
 
 var world = new World();
+// Twenty minutes of one person's work to repair a substation.
+const double repairSeconds = 20 * 60;
+using (var map = File.OpenRead(mapPath))
+{
+    foreach (var substation in new PowerGridLoader().Load(map, quarters, repairSeconds))
+    {
+        world.Substations.Add(substation.Id, substation);
+    }
+}
+
 var connectivity = new StreetConnectivity(graph);
 var random = new Random();
 
@@ -50,7 +61,7 @@ var areas = new JsonAreaPublisher(world, new SupplyAreaBuilder(
 // Liters per person per day: drinking, cooking and a poor wash.
 ResourceAmount[] needs = [new ResourceAmount(WaterDemo.Water, 10)];
 var influence = new InfluenceSystem(world, needs);
-IWorkExecutor[] executors = [new HaulExecutor(world, navigator, influence), new DeliverExecutor(world, navigator, influence)];
+IWorkExecutor[] executors = [new HaulExecutor(world, navigator, influence), new DeliverExecutor(world, navigator, influence), new RepairExecutor(world, navigator)];
 var commands = new CommandQueue();
 var clients = new WebSocketClientHub(new JsonCommandReader(), commands);
 var consumption = new ConsumptionSystem(world, needs);

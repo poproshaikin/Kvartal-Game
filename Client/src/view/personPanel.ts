@@ -4,6 +4,7 @@ import type { Command, ICommandSender, ISnapshotSource, SiteSnapshot, Snapshot, 
 import { theme } from '../theme';
 import type { Camera } from './camera';
 import type { PeopleView } from './peopleView';
+import type { PowerView } from './powerView';
 import { nameOf } from './siteName';
 import type { IView, Viewport } from './view';
 
@@ -22,6 +23,7 @@ export class PersonPanel implements IView {
   constructor(
     private readonly element: HTMLElement,
     private readonly people: PeopleView,
+    private readonly power: PowerView,
     camera: Camera,
     source: ISnapshotSource,
     private readonly sender: ICommandSender,
@@ -49,6 +51,7 @@ export class PersonPanel implements IView {
 
   private select(x: number, y: number, scale: number) {
     let best = CLICK_RADIUS_PIXELS / scale;
+    const previous = this.selected;
     this.selected = undefined;
     for (const worker of this.snapshot?.workers ?? []) {
       const position = this.people.positionOf(worker.id);
@@ -58,6 +61,12 @@ export class PersonPanel implements IView {
         best = distance;
         this.selected = worker.id;
       }
+    }
+    // With a person selected, clicking a broken substation sends them to repair it.
+    const substation = this.power.brokenAt(x, y, CLICK_RADIUS_PIXELS / scale);
+    if (this.selected === undefined && previous !== undefined && substation !== undefined) {
+      this.selected = previous;
+      this.sender.send({ type: 'repair', person: previous, substation, priority: 1 });
     }
     this.render();
   }
@@ -90,15 +99,18 @@ export class PersonPanel implements IView {
         return div;
       }),
       ...offers.map((offer) => this.button(`+ ${offer.text}`, offer.command)),
+      line(uk.repairHint),
     );
   }
 
   private status(worker: WorkerSnapshot) {
     if (worker.idle) return uk.idle[worker.idle] ?? worker.idle;
+    if (worker.repairing) return uk.repairing;
     return worker.cargo > 0 ? `${uk.carries} ${Math.round(worker.cargo)}` : uk.walking;
   }
 
   private describe(snapshot: Snapshot, a: WorkerSnapshot['assignments'][number]) {
+    if (a.substation !== null) return uk.repair(this.power.nameOf(a.substation));
     const resource = uk.resources[a.resource] ?? a.resource;
     const route = snapshot.routes.find((r) => r.id === a.route);
     if (route) return uk.haul(resource, siteName(snapshot, route.from), siteName(snapshot, route.to));

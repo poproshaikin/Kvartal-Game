@@ -2,5 +2,5 @@ namespace Kvartal.Sim.Systems;
 
 public interface IWorkSystem
 {
-    void Step();
+    void Step(float dt);
 }

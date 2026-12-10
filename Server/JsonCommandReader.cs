@@ -8,7 +8,7 @@ public sealed class JsonCommandReader : ICommandReader
 {
     private sealed record Message(
         string? Type, int? Speed, int? Person, int? Route, string? Resource, int? Priority, int? Assignment,
-        int? From, int? To, double? Amount);
+        int? From, int? To, double? Amount, int? Substation);
 
     public Command? Read(ReadOnlySpan<byte> message, PlayerId player)
     {
@@ -29,6 +29,8 @@ public sealed class JsonCommandReader : ICommandReader
                             new ResourceId(resource),
                             amount),
                         priority),
+                { Type: "repair", Person: { } person, Substation: { } substation, Priority: { } priority } =>
+                    new Assign(player, new PersonId(person), new Repair(new SubstationId(substation)), priority),
                 { Type: "unassign", Person: { } person, Assignment: { } assignment } =>
                     new Unassign(player, new PersonId(person), new AssignmentId(assignment)),
                 _ => null,

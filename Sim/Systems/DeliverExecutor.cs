@@ -54,7 +54,7 @@ public sealed class DeliverExecutor(World world, INavigator navigator, IInfluenc
         return null;
     }
 
-    public void Step(Person person)
+    public void Step(Person person, float dt)
     {
         // Still walking.
         if (person.Path.Count > 0)

@@ -28,8 +28,16 @@ export interface Quarter {
   outer: Point[];
 }
 
+export interface Poi {
+  kind: string;
+  x: number;
+  y: number;
+  name?: string;
+}
+
 export interface MapData {
   attribution: string;
+  pois: Poi[];
   quarters: Quarter[];
   areas: Area[];
   roads: Road[];

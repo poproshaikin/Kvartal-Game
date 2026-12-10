@@ -76,7 +76,7 @@ public sealed class HaulExecutor(World world, INavigator navigator, IInfluenceSy
         return null;
     }
 
-    public void Step(Person person)
+    public void Step(Person person, float dt)
     {
         // Still walking.
         if (person.Path.Count > 0)

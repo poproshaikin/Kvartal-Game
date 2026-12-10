@@ -13,7 +13,7 @@ public sealed class Simulation(
     /// <param name="dt">Game seconds.</param>
     public void Step(float dt)
     {
-        work.Step();
+        work.Step(dt);
         movement.Step(dt);
         production.Step(dt);
         consumption.Step(dt);

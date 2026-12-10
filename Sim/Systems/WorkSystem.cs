@@ -5,13 +5,13 @@ namespace Kvartal.Sim.Systems;
 /// <summary>Busy people carry on; free ones pick from their assignments.</summary>
 public sealed class WorkSystem(World world, IReadOnlyList<IWorkExecutor> executors) : IWorkSystem
 {
-    public void Step()
+    public void Step(float dt)
     {
         foreach (var person in world.People.Values)
         {
             if (person.Current is { } activity)
             {
-                executors.First(e => e.Handles(activity)).Step(person);
+                executors.First(e => e.Handles(activity)).Step(person, dt);
             }
             else
             {

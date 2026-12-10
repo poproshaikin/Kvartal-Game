@@ -8,6 +8,7 @@ import { FrameStats } from './view/frameStats';
 import { InfluenceView } from './view/influenceView';
 import { PeopleView } from './view/peopleView';
 import { PersonPanel } from './view/personPanel';
+import { PowerView } from './view/powerView';
 import { QuartersView } from './view/quartersView';
 import { SitesView } from './view/sitesView';
 import { SpeedControls } from './view/speedControls';
@@ -49,8 +50,9 @@ source.subscribe((snapshot) => {
 });
 
 const people = new PeopleView(app.renderer, source);
-const panel = new PersonPanel(document.getElementById('person')!, people, camera, source, source);
-const views: IView[] = [...createMapLayers(map), new QuartersView(map.quarters, document.getElementById('layers')!), new InfluenceView(map.quarters, source),new SupplyAreaView(source, document.getElementById('layers')!), people, new SitesView(source), panel];
+const power = new PowerView(map, source);
+const panel = new PersonPanel(document.getElementById('person')!, people, power, camera, source, source);
+const views: IView[] = [...createMapLayers(map), new QuartersView(map.quarters, document.getElementById('layers')!), new InfluenceView(map.quarters, source), power, new SupplyAreaView(source, document.getElementById('layers')!), people, new SitesView(source), panel];
 new WorkerList(document.getElementById('workers')!, source);
 new SpeedControls(document.getElementById('speed')!, source, source);
 const world = new Container();

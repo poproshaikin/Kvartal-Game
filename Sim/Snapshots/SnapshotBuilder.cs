@@ -35,6 +35,7 @@ public sealed class SnapshotBuilder(
                 p.Id.Value,
                 p.Cargo.Amounts.Values.Sum(),
                 p.Idle,
+                p.Current is Repairing,
                 p.Assignments.Select(Describe).ToArray()))
             .ToArray();
 
@@ -46,7 +47,12 @@ public sealed class SnapshotBuilder(
                 c.Memory.Where(m => m.Key.Player == viewer).ToDictionary(m => m.Key.Kind.ToString(), m => m.Value)))
             .ToArray();
 
-        return new Snapshot(tick, people, sites, routes, workers, communities);
+        var substations = world.Substations.Values
+            .Where(s => s.Repaired > 0)
+            .Select(s => new SubstationSnapshot(s.Id.Value, s.Repaired / s.RepairSeconds, s.Working ? s.Quarters : []))
+            .ToArray();
+
+        return new Snapshot(tick, people, sites, routes, workers, communities, substations);
     }
 
     private static AssignmentSnapshot Describe(Assignment assignment) => assignment.Work switch
@@ -56,6 +62,9 @@ public sealed class SnapshotBuilder(
         Deliver order => new AssignmentSnapshot(
             assignment.Id.Value, assignment.Priority, order.Resource.Value,
             From: order.From?.Value, To: order.To.Value, Amount: order.Amount),
+        // No resource is involved in a repair.
+        Repair repair => new AssignmentSnapshot(
+            assignment.Id.Value, assignment.Priority, "", Substation: repair.Substation.Value),
         _ => throw new NotSupportedException(assignment.Work.GetType().Name),
     };
 }

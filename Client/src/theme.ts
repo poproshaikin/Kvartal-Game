@@ -77,6 +77,20 @@ export const theme = {
   // A quarter where the player has influence.
   influence: { color: 0xff8c1a, minAlpha: 0.15, maxAlpha: 0.75 },
 
+  power: {
+    // Substation markers, meters, and the zoom they appear from.
+    size: 10,
+    minScale: 0.25,
+    broken: 0x33363b,
+    working: 0xffd43b,
+    outline: 0xffffff,
+    // Lit quarters.
+    window: { color: 0xffe066, alpha: 0.95 },
+    glow: { color: 0xfff3bf, alpha: 0.35 },
+    // Building classes that stay unlit.
+    dark: ['garage', 'service', 'industrial', 'canopy'] as string[],
+  },
+
   // Streets a headquarters supplies; width in meters.
   supplyArea: { color: 0xffa726, width: 3, alpha: 0.65 },
 

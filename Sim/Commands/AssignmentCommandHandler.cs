@@ -54,6 +54,7 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
             && order.From != order.To
             && world.Sites.ContainsKey(order.To)
             && (order.From is not { } from || world.Sites.ContainsKey(from)),
+        Repair repair => world.Substations.TryGetValue(repair.Substation, out var substation) && !substation.Working,
         _ => false,
     };
 

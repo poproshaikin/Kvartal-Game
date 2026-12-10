@@ -19,5 +19,5 @@ public interface IWorkExecutor
     void Cancel(Person person, Assignment removed);
 
     /// <summary>Advances the current activity.</summary>
-    void Step(Person person);
+    void Step(Person person, float dt);
 }

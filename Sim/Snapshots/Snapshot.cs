@@ -9,7 +9,13 @@ public sealed record Snapshot(
     IReadOnlyList<SiteSnapshot> Sites,
     IReadOnlyList<RouteSnapshot> Routes,
     IReadOnlyList<WorkerSnapshot> Workers,
-    IReadOnlyList<CommunitySnapshot> Communities);
+    IReadOnlyList<CommunitySnapshot> Communities,
+    IReadOnlyList<SubstationSnapshot> Substations);
+
+/// <summary>Only substations somebody has worked on; the rest are as the map has them, broken.</summary>
+/// <param name="Progress">1 when it works.</param>
+/// <param name="Quarters">The lit quarters, empty until it works.</param>
+public sealed record SubstationSnapshot(int Id, double Progress, IReadOnlyList<int> Quarters);
 
 /// <summary>How a community regards the viewing player, and what for.</summary>
 public sealed record CommunitySnapshot(
@@ -35,7 +41,8 @@ public sealed record SiteSnapshot(
     int? Residents);
 
 /// <summary>Extra facts about one of the player's own people.</summary>
-public sealed record WorkerSnapshot(int Id, double Cargo, IdleReason? Idle, IReadOnlyList<AssignmentSnapshot> Assignments);
+public sealed record WorkerSnapshot(
+    int Id, double Cargo, IdleReason? Idle, bool Repairing, IReadOnlyList<AssignmentSnapshot> Assignments);
 
 /// <summary>A standing haul has a route; a one-off delivery has a destination and an amount.</summary>
 public sealed record AssignmentSnapshot(
@@ -45,4 +52,5 @@ public sealed record AssignmentSnapshot(
     int? Route = null,
     int? From = null,
     int? To = null,
-    double? Amount = null);
+    double? Amount = null,
+    int? Substation = null);
