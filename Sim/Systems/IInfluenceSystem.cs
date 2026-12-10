@@ -11,6 +11,9 @@ public interface IInfluenceSystem
     /// <summary>Someone brought something to a site; it counts if a community takes its supplies there.</summary>
     void Delivered(SiteId site, PlayerId? by, ResourceId resource, double amount);
 
+    /// <summary>Someone took something from a site; it counts if it is a community's supply point.</summary>
+    void Taken(SiteId site, PlayerId? by, ResourceId resource, double amount);
+
     /// <returns>0 to 100.</returns>
     double Of(Community community, PlayerId player);
 

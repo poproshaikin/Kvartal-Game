@@ -95,6 +95,7 @@ public sealed class DeliverExecutor(World world, INavigator navigator, IInfluenc
             return;
         }
 
+        influence.Taken(source.Id, person.Owner, trip.Resource, amount);
         person.Cargo.Add(load);
         if (!navigator.TrySend(person, world.Sites[trip.To].Position))
         {
@@ -132,7 +133,10 @@ public sealed class DeliverExecutor(World world, INavigator navigator, IInfluenc
         }
     }
 
-    /// <summary>The named source, or the closest site that has the resource.</summary>
+    /// <summary>
+    /// The named source, or the closest site that has the resource. A community's things are taken only when
+    /// its supply point is named.
+    /// </summary>
     private Site? Source(Person person, Deliver order)
     {
         if (order.From is { } id)
@@ -142,7 +146,8 @@ public sealed class DeliverExecutor(World world, INavigator navigator, IInfluenc
         }
 
         return world.Sites.Values
-            .Where(s => s.Id != order.To && s.Stock.Get(order.Resource) > 0)
+            .Where(s => s.Id != order.To && s.Stock.Get(order.Resource) > 0
+                && world.Communities.Values.All(c => c.SupplyPoint != s.Id))
             .MinBy(s => Vector2.DistanceSquared(s.Position, person.Position));
     }
 

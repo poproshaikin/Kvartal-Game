@@ -21,18 +21,28 @@ public sealed class InfluenceSystem(World world, IReadOnlyList<ResourceAmount> p
 
     public void Delivered(SiteId site, PlayerId? by, ResourceId resource, double amount)
     {
-        if (by is not { } player || amount <= 0 || !SupplyDeeds.TryGetValue(resource, out var kind))
+        if (SupplyDeeds.TryGetValue(resource, out var kind))
+        {
+            Moved(site, by, kind, resource, amount);
+        }
+    }
+
+    public void Taken(SiteId site, PlayerId? by, ResourceId resource, double amount) =>
+        Moved(site, by, DeedKind.Took, resource, -amount);
+
+    // Positive amounts were brought, negative ones taken away.
+    private void Moved(SiteId site, PlayerId? by, DeedKind kind, ResourceId resource, double amount)
+    {
+        // Things nobody consumes (valuables, weapons) will need a worth of their own.
+        var daily = perPersonPerDay.Where(r => r.Resource == resource).Sum(r => r.Amount);
+        if (by is not { } player || daily <= 0)
         {
             return;
         }
 
-        var daily = perPersonPerDay.Where(r => r.Resource == resource).Sum(r => r.Amount);
-        foreach (var community in world.Communities.Values.Where(c => c.SupplyPoint == site))
+        foreach (var community in world.Communities.Values.Where(c => c.SupplyPoint == site && c.Residents > 0))
         {
-            if (daily > 0 && community.Residents > 0)
-            {
-                Remember(community, player, kind, PointsPerDaySupplied * amount / (daily * community.Residents));
-            }
+            Remember(community, player, kind, PointsPerDaySupplied * amount / (daily * community.Residents));
         }
     }
 

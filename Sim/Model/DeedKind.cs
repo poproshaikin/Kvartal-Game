@@ -4,4 +4,7 @@ namespace Kvartal.Sim.Model;
 public enum DeedKind
 {
     SuppliedWater,
+
+    /// <summary>Took anything of theirs.</summary>
+    Took,
 }

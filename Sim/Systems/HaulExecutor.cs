@@ -121,6 +121,7 @@ public sealed class HaulExecutor(World world, INavigator navigator, IInfluenceSy
             return;
         }
 
+        influence.Taken(from.Id, person.Owner, resource, load.Amount);
         person.Cargo.Add(load);
         if (!navigator.TrySend(person, world.Sites[route.To].Position))
         {

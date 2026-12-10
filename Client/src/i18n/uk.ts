@@ -8,7 +8,7 @@ export const uk = {
   residents: (count: number) => `мешканців: ${count}`,
   site: 'Пункт',
   influence: (percent: string) => `вплив: ${percent}%`,
-  deeds: { SuppliedWater: 'вода' } as Record<string, string>,
+  deeds: { SuppliedWater: 'вода', Took: 'забрали' } as Record<string, string>,
   resources: { water: 'вода' } as Record<string, string>,
   worker: 'Носій',
   carries: 'несе',
