@@ -17,8 +17,9 @@ INNER_ROADS = (('driveway',), ('driveway', 'footway', 'steps'))
 # a quarter holds about this many residents; a little over is fine, forcing the exact number looks unnatural
 RESIDENTS = 1000
 RESIDENTS_MAX = 1100
-# blocks bigger than this (forest, industrial zones, fields) are cut further by a grid of this step, m
-GRID = 600
+# a quarter is the land around its homes: this far from them, m; gaps up to twice JOIN are closed
+MARGIN = 50
+JOIN = 100
 MIN_AREA = 2500          # smaller slivers (between carriageways, at junctions) are dropped
 # living space: gross floor area per resident, m2 (calibrated: Left Bank of Kyiv is about 1.0 M people)
 FLOOR_PER_PERSON = 48
@@ -37,20 +38,16 @@ def blocks(m):
     lost = unary_union([Polygon(a['outer']).buffer(0) for a in m['areas'] if a['kind'] in ('water', 'offmap')])
     lines.append(box(0, 0, w, h).exterior)
     lines += [g.exterior for g in polygons(lost)]
-    cells = []
-    for c in polygonize(unary_union(lines)):
-        for g in polygons(c.difference(lost)):
-            if g.area < MIN_AREA:
-                continue
-            x0, y0, x1, y1 = g.bounds
-            if (x1 - x0) <= GRID * 1.5 and (y1 - y0) <= GRID * 1.5:
-                cells.append(g)
-                continue
-            for gx in range(int(x0 // GRID), int(x1 // GRID) + 1):
-                for gy in range(int(y0 // GRID), int(y1 // GRID) + 1):
-                    piece = g.intersection(box(gx * GRID, gy * GRID, (gx + 1) * GRID, (gy + 1) * GRID))
-                    cells += [p for p in polygons(piece) if p.area >= MIN_AREA]
-    return cells
+    return [g for c in polygonize(unary_union(lines)) for g in polygons(c.difference(lost)) if g.area >= MIN_AREA]
+
+
+def around(shape, homes, footprints):
+    """Cut a quarter down to the land around its homes. Separate clusters become separate quarters."""
+    if not homes:
+        return []
+    near = unary_union([footprints[xy].buffer(JOIN, quad_segs=2) for xy, _ in homes]).buffer(MARGIN - JOIN, quad_segs=2)
+    parts = polygons(shape.intersection(near))
+    return share(parts, homes) if parts else []
 
 
 def residents(b, area):
@@ -163,6 +160,7 @@ def quarters(m):
     cells = blocks(m)
     cell_tree = STRtree(cells)
     homes = [[] for _ in cells]          # per block: ((x, y), residents)
+    footprints = {}                      # (x, y) of a home -> its building
     for b in m['buildings']:
         if len(b['outer']) < 3:
             continue
@@ -172,6 +170,7 @@ def quarters(m):
         people = residents(b, p.area)
         if len(found) and people > 0:
             homes[int(found[0])].append(((point.x, point.y), people))
+            footprints[(point.x, point.y)] = p.buffer(0)
 
     roads = [(r['class'], LineString(r['line'])) for r in m['roads']
              if r['class'] in INNER_ROADS[-1] and not r.get('tunnel') and len(r['line']) > 1]
@@ -179,7 +178,7 @@ def quarters(m):
 
     out = []
     for cell, inside in zip(cells, homes):
-        for shape, people in split(cell, inside, roads, road_tree):
+        for shape, people in (q for s, h in split(cell, inside, roads, road_tree) for q in around(s, h, footprints)):
             shape = shape.simplify(2.0)
             if shape.is_empty or shape.geom_type != 'Polygon':
                 continue
