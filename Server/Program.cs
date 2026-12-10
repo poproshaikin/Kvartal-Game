@@ -32,7 +32,7 @@ var wander = new WanderSystem(world, graph, new AStarPathFindingAlgorithm(graph,
 var clients = new WebSocketClientHub();
 builder.Services.AddHostedService(_ => new GameLoop(
     wander,
-    new Simulation(new MovementSystem(world)),
+    new Simulation(new MovementSystem(world), new ProductionSystem(world)),
     new SnapshotBuilder(world),
     new JsonSnapshotSerializer(),
     clients));
