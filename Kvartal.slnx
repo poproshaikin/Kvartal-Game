@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Sandbox/">
+    <Project Path="Sandbox/Kvartal.Sandbox.csproj" />
+  </Folder>
   <Folder Name="/Sim/">
     <Project Path="Sim/Kvartal.Sim.csproj" />
   </Folder>
