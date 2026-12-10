@@ -1,10 +1,8 @@
 import { Container, Graphics, Sprite, type Renderer, type Texture } from 'pixi.js';
 import type { ISnapshotSource, Snapshot } from '../net/snapshot';
+import { theme } from '../theme';
 import type { IView, Viewport } from './view';
 
-const RADIUS_METERS = 1;
-// Zoomed out, people stay visible as dots of this size.
-const MIN_RADIUS_PIXELS = 2.5;
 const TEXTURE_RADIUS = 16;
 
 interface Person {
@@ -25,13 +23,13 @@ export class PeopleView implements IView {
 
   constructor(renderer: Renderer, source: ISnapshotSource) {
     this.texture = renderer.generateTexture(
-      new Graphics().circle(0, 0, TEXTURE_RADIUS).fill(0xffc857));
+      new Graphics().circle(0, 0, TEXTURE_RADIUS).fill(theme.people.color));
     source.subscribe((snapshot) => this.receive(snapshot));
   }
 
   update(view: Viewport) {
     const t = Math.min(1, (performance.now() - this.receivedAt) / this.interval);
-    const size = 2 * Math.max(RADIUS_METERS, MIN_RADIUS_PIXELS / view.scale);
+    const size = 2 * Math.max(theme.people.radiusMeters, theme.people.minRadiusPixels / view.scale);
     for (const p of this.people.values()) {
       p.sprite.position.set(p.fromX + (p.toX - p.fromX) * t, p.fromY + (p.toY - p.fromY) * t);
       p.sprite.setSize(size);

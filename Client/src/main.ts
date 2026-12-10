@@ -1,8 +1,9 @@
 import { Application, Container } from 'pixi.js';
 import { loadMap } from './map/mapData';
-import { BACKGROUND, createMapLayers } from './map/mapLayers';
+import { createMapLayers } from './map/mapLayers';
 import type { ISnapshotSource } from './net/snapshot';
 import { WebSocketSnapshotSource } from './net/webSocketSnapshotSource';
+import { theme } from './theme';
 import { Camera } from './view/camera';
 import { FrameStats } from './view/frameStats';
 import { PeopleView } from './view/peopleView';
@@ -10,7 +11,7 @@ import type { IView } from './view/view';
 
 const app = new Application();
 await app.init({
-  background: BACKGROUND,
+  background: theme.ground,
   resizeTo: window,
   antialias: true,
   autoDensity: true,
