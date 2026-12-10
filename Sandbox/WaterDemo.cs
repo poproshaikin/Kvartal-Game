@@ -32,6 +32,14 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
         world.Routes.Add(route.Id, route);
         AddNeighbours(source, home, quarters);
 
+        // One cart by the headquarters, a few steps aside so both can be seen.
+        var cart = new Vehicle
+        {
+            Id = new VehicleId(1), Kind = "cart", Limit = new CarryLimit(200, 120), Owner = new PlayerId(1),
+            Position = OnStreet(home.Position + new Vector2(25, 15)),
+        };
+        world.Vehicles.Add(cart.Id, cart);
+
         for (var i = 0; i < haulers; i++)
         {
             var person = new Person { Id = new PersonId(i), Position = home.Position, Owner = new PlayerId(1) };

@@ -52,7 +52,11 @@ public sealed class SnapshotBuilder(
             .Select(s => new SubstationSnapshot(s.Id.Value, s.Repaired / s.RepairSeconds, s.Working ? s.Quarters : []))
             .ToArray();
 
-        return new Snapshot(tick, people, sites, routes, workers, communities, substations);
+        var vehicles = world.Vehicles.Values
+            .Select(v => new VehicleSnapshot(v.Id.Value, v.Kind, v.Position.X, v.Position.Y, v.Holder?.Value))
+            .ToArray();
+
+        return new Snapshot(tick, people, sites, routes, workers, communities, substations, vehicles);
     }
 
     private static AssignmentSnapshot Describe(Assignment assignment) => assignment.Work switch
@@ -62,6 +66,8 @@ public sealed class SnapshotBuilder(
         Deliver order => new AssignmentSnapshot(
             assignment.Id.Value, assignment.Priority, order.Resource.Value,
             From: order.From?.Value, To: order.To.Value, Amount: order.Amount),
+        TakeVehicle take => new AssignmentSnapshot(
+            assignment.Id.Value, assignment.Priority, "", Vehicle: take.Vehicle.Value),
         // No resource is involved in a repair.
         Repair repair => new AssignmentSnapshot(
             assignment.Id.Value, assignment.Priority, "", Substation: repair.Substation.Value),

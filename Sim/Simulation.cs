@@ -6,6 +6,7 @@ namespace Kvartal.Sim;
 public sealed class Simulation(
     IWorkSystem work,
     IMovementSystem movement,
+    IVehicleSystem vehicles,
     IProductionSystem production,
     IConsumptionSystem consumption,
     IInfluenceSystem influence)
@@ -15,6 +16,7 @@ public sealed class Simulation(
     {
         work.Step(dt);
         movement.Step(dt);
+        vehicles.Step();
         production.Step(dt);
         consumption.Step(dt);
         influence.Step(dt);

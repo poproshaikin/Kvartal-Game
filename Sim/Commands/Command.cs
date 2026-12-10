@@ -11,3 +11,6 @@ public sealed record SetSpeed(PlayerId Player, int Speed) : Command(Player);
 public sealed record Assign(PlayerId Player, PersonId Person, Work Work, int Priority) : Command(Player);
 
 public sealed record Unassign(PlayerId Player, PersonId Person, AssignmentId Assignment) : Command(Player);
+
+/// <summary>Leave the cart where you are, after delivering what is on it.</summary>
+public sealed record LeaveVehicle(PlayerId Player, PersonId Person) : Command(Player);

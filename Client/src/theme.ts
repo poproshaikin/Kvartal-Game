@@ -91,6 +91,9 @@ export const theme = {
     dark: ['garage', 'service', 'industrial', 'canopy'] as string[],
   },
 
+  // Carts; "beside" is how far from the person pushing, screen pixels.
+  vehicles: { body: 0x8d5524, wheel: 0x222222, outline: 0xffffff, beside: 12 },
+
   // Streets a headquarters supplies; width in meters.
   supplyArea: { color: 0xffa726, width: 3, alpha: 0.65 },
 

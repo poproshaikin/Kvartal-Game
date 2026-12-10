@@ -67,6 +67,7 @@ IWorkExecutor[] executors =
     new HaulExecutor(world, navigator, influence, loads),
     new DeliverExecutor(world, navigator, influence, loads),
     new RepairExecutor(world, navigator),
+    new TakeVehicleExecutor(world, navigator),
 ];
 var commands = new CommandQueue();
 var clients = new WebSocketClientHub(new JsonCommandReader(), commands);
@@ -76,6 +77,7 @@ builder.Services.AddHostedService(_ => new GameLoop(
     new Simulation(
         new WorkSystem(world, executors),
         new MovementSystem(world),
+        new VehicleSystem(world),
         new ProductionSystem(world),
         consumption,
         influence),

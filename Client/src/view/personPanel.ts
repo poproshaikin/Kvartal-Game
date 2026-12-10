@@ -6,6 +6,7 @@ import type { Camera } from './camera';
 import type { PeopleView } from './peopleView';
 import type { PowerView } from './powerView';
 import { nameOf } from './siteName';
+import type { VehiclesView } from './vehiclesView';
 import type { IView, Viewport } from './view';
 
 const CLICK_RADIUS_PIXELS = 12;
@@ -24,6 +25,7 @@ export class PersonPanel implements IView {
     private readonly element: HTMLElement,
     private readonly people: PeopleView,
     private readonly power: PowerView,
+    private readonly vehicles: VehiclesView,
     camera: Camera,
     source: ISnapshotSource,
     private readonly sender: ICommandSender,
@@ -52,6 +54,12 @@ export class PersonPanel implements IView {
   private select(x: number, y: number, scale: number) {
     let best = CLICK_RADIUS_PIXELS / scale;
     const previous = this.selected;
+    // With a person selected, clicking a standing cart sends them to take it.
+    const vehicle = this.vehicles.freeAt(x, y, best);
+    if (previous !== undefined && vehicle !== undefined) {
+      this.sender.send({ type: 'take', person: previous, vehicle, priority: 1 });
+      return;
+    }
     this.selected = undefined;
     for (const worker of this.snapshot?.workers ?? []) {
       const position = this.people.positionOf(worker.id);
@@ -86,7 +94,9 @@ export class PersonPanel implements IView {
     const rows = worker.assignments.map((a) => ({ id: a.id, text: this.describe(snapshot, a) }));
     const offers = this.offers(snapshot, worker.id);
 
-    const content = JSON.stringify([worker.id, status, rows, offers]);
+    const pushing = this.vehicles.heldBy(worker.id) !== undefined;
+
+    const content = JSON.stringify([worker.id, status, rows, offers, pushing]);
     if (content === this.shown) return;
     this.shown = content;
 
@@ -99,6 +109,7 @@ export class PersonPanel implements IView {
         return div;
       }),
       ...offers.map((offer) => this.button(`+ ${offer.text}`, offer.command)),
+      ...(pushing ? [this.button(uk.leaveCart, { type: 'leave', person: worker.id })] : [line(uk.takeHint)]),
       line(uk.repairHint),
     );
   }
@@ -110,7 +121,8 @@ export class PersonPanel implements IView {
   }
 
   private describe(snapshot: Snapshot, a: WorkerSnapshot['assignments'][number]) {
-    if (a.substation !== null) return uk.repair(this.power.nameOf(a.substation));
+    if (a.vehicle !== null) return uk.takeCart;
+    if (a.substation !== null)return uk.repair(this.power.nameOf(a.substation));
     const resource = uk.resources[a.resource] ?? a.resource;
     const route = snapshot.routes.find((r) => r.id === a.route);
     if (route) return uk.haul(resource, siteName(snapshot, route.from), siteName(snapshot, route.to));

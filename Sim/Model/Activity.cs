@@ -9,6 +9,8 @@ public sealed record Hauling(Haul Haul, HaulStage Stage) : Activity;
 public sealed record Delivering(AssignmentId Assignment, SiteId From, SiteId To, ResourceId Resource, HaulStage Stage)
     : Activity;
 
+public sealed record Fetching(AssignmentId Assignment, VehicleId Vehicle) : Activity;
+
 /// <summary>Walking to the substation, then working on it.</summary>
 public sealed record Repairing(AssignmentId Assignment, SubstationId Substation) : Activity;
 

@@ -5,6 +5,7 @@ public sealed class World
 {
     public Dictionary<ResourceId, ResourceKind> Resources { get; } = new();
     public Dictionary<PersonId, Person> People { get; } = new();
+    public Dictionary<VehicleId, Vehicle> Vehicles { get; } = new();
     public Dictionary<SiteId, Site> Sites { get; } = new();
     public Dictionary<RouteId, Route> Routes { get; } = new();
     public Dictionary<CommunityId, Community> Communities { get; } = new();

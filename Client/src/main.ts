@@ -13,6 +13,7 @@ import { QuartersView } from './view/quartersView';
 import { SitesView } from './view/sitesView';
 import { SpeedControls } from './view/speedControls';
 import { SupplyAreaView } from './view/supplyAreaView';
+import { VehiclesView } from './view/vehiclesView';
 import type { IView } from './view/view';
 import { WorkerList } from './view/workerList';
 
@@ -51,8 +52,9 @@ source.subscribe((snapshot) => {
 
 const people = new PeopleView(app.renderer, source);
 const power = new PowerView(map, source);
-const panel = new PersonPanel(document.getElementById('person')!, people, power, camera, source, source);
-const views: IView[] = [...createMapLayers(map), new QuartersView(map.quarters, document.getElementById('layers')!), new InfluenceView(map.quarters, source), power, new SupplyAreaView(source, document.getElementById('layers')!), people, new SitesView(source), panel];
+const vehicles = new VehiclesView(people, source);
+const panel = new PersonPanel(document.getElementById('person')!, people, power, vehicles, camera, source, source);
+const views: IView[] = [...createMapLayers(map), new QuartersView(map.quarters, document.getElementById('layers')!), new InfluenceView(map.quarters, source), power, new SupplyAreaView(source, document.getElementById('layers')!), people, new SitesView(source), vehicles, panel];
 new WorkerList(document.getElementById('workers')!, source);
 new SpeedControls(document.getElementById('speed')!, source, source);
 const world = new Container();

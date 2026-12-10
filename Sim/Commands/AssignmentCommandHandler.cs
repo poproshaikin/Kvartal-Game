@@ -15,6 +15,9 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
             case Unassign unassign:
                 Remove(unassign);
                 break;
+            case LeaveVehicle leave:
+                Leave(leave);
+                break;
         }
     }
 
@@ -47,8 +50,22 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
         }
     }
 
+    private void Leave(LeaveVehicle command)
+    {
+        if (Own(command.Player, command.Person) is not { } person)
+        {
+            return;
+        }
+
+        foreach (var vehicle in world.Vehicles.Values.Where(v => v.Holder == person.Id))
+        {
+            vehicle.Leaving = true;
+        }
+    }
+
     private bool Possible(Work work) => work switch
     {
+        TakeVehicle take => world.Vehicles.TryGetValue(take.Vehicle, out var vehicle) && vehicle.Holder is null,
         Haul haul => world.Routes.ContainsKey(haul.Route),
         Deliver order => order.Amount > 0
             && order.From != order.To

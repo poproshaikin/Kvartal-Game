@@ -13,9 +13,12 @@ public sealed class LoadCalculator(World world) : ILoadCalculator
             kilograms += amount * world.Resources[id].Kilograms;
         }
 
+        // Pushing a vehicle, what it holds is the limit.
+        var limit = world.Vehicles.Values.FirstOrDefault(v => v.Holder == person.Id)?.Limit ?? person.Limit;
+
         var kind = world.Resources[resource];
         return Math.Max(0, Math.Min(
-            (person.Limit.Liters - liters) / kind.Liters,
-            (person.Limit.Kilograms - kilograms) / kind.Kilograms));
+            (limit.Liters - liters) / kind.Liters,
+            (limit.Kilograms - kilograms) / kind.Kilograms));
     }
 }

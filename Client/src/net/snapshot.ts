@@ -18,7 +18,7 @@ export interface WorkerSnapshot {
   cargo: number;
   idle: string | null;
   repairing: boolean;
-  assignments: { id: number; priority: number; resource: string; route: number | null; from: number | null; to: number | null; amount: number | null; substation: number | null }[];
+  assignments: { id: number; priority: number; resource: string; route: number | null; from: number | null; to: number | null; amount: number | null; substation: number | null; vehicle: number | null }[];
 }
 
 export interface Snapshot {
@@ -33,6 +33,15 @@ export interface Snapshot {
   communities: CommunitySnapshot[];
   /** Only the ones somebody has worked on. */
   substations: { id: number; progress: number; quarters: number[] }[];
+  vehicles: VehicleSnapshot[];
+}
+
+export interface VehicleSnapshot {
+  id: number;
+  kind: string;
+  x: number;
+  y: number;
+  holder: number | null;
 }
 
 export interface CommunitySnapshot {
@@ -53,6 +62,8 @@ export type Command =
   | { type: 'assign'; person: number; route: number; resource: string; priority: number }
   | { type: 'deliver'; person: number; from?: number; to: number; resource: string; amount: number; priority: number }
   | { type: 'repair'; person: number; substation: number; priority: number }
+  | { type: 'take'; person: number; vehicle: number; priority: number }
+  | { type: 'leave'; person: number }
   | { type: 'unassign'; person: number; assignment: number };
 
 export interface ICommandSender {

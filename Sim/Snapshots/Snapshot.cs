@@ -10,7 +10,10 @@ public sealed record Snapshot(
     IReadOnlyList<RouteSnapshot> Routes,
     IReadOnlyList<WorkerSnapshot> Workers,
     IReadOnlyList<CommunitySnapshot> Communities,
-    IReadOnlyList<SubstationSnapshot> Substations);
+    IReadOnlyList<SubstationSnapshot> Substations,
+    IReadOnlyList<VehicleSnapshot> Vehicles);
+
+public sealed record VehicleSnapshot(int Id, string Kind, float X, float Y, int? Holder);
 
 /// <summary>Only substations somebody has worked on; the rest are as the map has them, broken.</summary>
 /// <param name="Progress">1 when it works.</param>
@@ -53,4 +56,5 @@ public sealed record AssignmentSnapshot(
     int? From = null,
     int? To = null,
     double? Amount = null,
-    int? Substation = null);
+    int? Substation = null,
+    int? Vehicle = null);
