@@ -1,0 +1,7 @@
+namespace Kvartal.Sim;
+
+/// <summary>The whole game state. Data only.</summary>
+public sealed class World
+{
+    public Dictionary<PersonId, Person> People { get; } = new();
+}

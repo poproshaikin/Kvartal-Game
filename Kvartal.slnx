@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/Sim/">
+    <Project Path="Sim/Kvartal.Sim.csproj" />
+  </Folder>
+</Solution>
