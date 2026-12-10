@@ -1,13 +1,13 @@
 import { Application, Container } from 'pixi.js';
 import { loadMap } from './map/mapData';
 import { createMapLayers } from './map/mapLayers';
-import type { ISnapshotSource } from './net/snapshot';
 import { WebSocketSnapshotSource } from './net/webSocketSnapshotSource';
 import { theme } from './theme';
 import { Camera } from './view/camera';
 import { FrameStats } from './view/frameStats';
 import { PeopleView } from './view/peopleView';
 import { SitesView } from './view/sitesView';
+import { SpeedControls } from './view/speedControls';
 import type { IView } from './view/view';
 import { WorkerList } from './view/workerList';
 
@@ -26,7 +26,7 @@ stats.textContent = 'loading map…';
 const map = await loadMap('/map');
 document.getElementById('attribution')!.textContent = map.attribution;
 
-const source: ISnapshotSource = new WebSocketSnapshotSource(`ws://${location.host}/ws`);
+const source = new WebSocketSnapshotSource(`ws://${location.host}/ws`);
 const camera = new Camera(app.canvas);
 
 // Start looking at the headquarters, or wherever the people are.
@@ -46,6 +46,7 @@ source.subscribe((snapshot) => {
 
 const views: IView[] = [...createMapLayers(map), new PeopleView(app.renderer, source), new SitesView(source)];
 new WorkerList(document.getElementById('workers')!, source);
+new SpeedControls(document.getElementById('speed')!, source, source);
 const world = new Container();
 world.addChild(...views.map((v) => v.container));
 app.stage.addChild(world);

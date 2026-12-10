@@ -1,11 +1,11 @@
 using Kvartal.Sandbox;
 using Kvartal.Sim;
+using Kvartal.Sim.Commands;
 using Kvartal.Sim.Snapshots;
 
 namespace Kvartal.Server;
 
 /// <summary>The only thread that touches the world.</summary>
-/// <param name="speed">Simulation steps per real tick. Fixed until there are commands to change it.</param>
 public sealed class GameLoop(
     IWanderSystem wander,
     IThirstSystem thirst,
@@ -13,7 +13,8 @@ public sealed class GameLoop(
     ISnapshotBuilder snapshots,
     ISnapshotSerializer serializer,
     IClientHub clients,
-    int speed) : BackgroundService
+    ICommandQueue commands,
+    IGameClock clock) : BackgroundService
 {
     private static readonly TimeSpan Step = TimeSpan.FromMilliseconds(100);
 
@@ -23,15 +24,29 @@ public sealed class GameLoop(
         var dt = (float)Step.TotalSeconds;
         for (long tick = 1; await timer.WaitForNextTickAsync(stoppingToken); tick++)
         {
+            while (commands.TryPop(out var command))
+            {
+                Apply(command);
+            }
+
             // Faster time means more steps of the same size, not longer ones.
-            for (var i = 0; i < speed; i++)
+            for (var i = 0; i < clock.Speed; i++)
             {
                 wander.Step();
                 simulation.Step(dt);
                 thirst.Step(dt);
             }
 
-            clients.Broadcast(serializer.Serialize(snapshots.Build(tick)));
+            clients.Broadcast(serializer.Serialize(snapshots.Build(tick), clock.Speed));
+        }
+    }
+
+    private void Apply(Command command)
+    {
+        // Time is the server's business; commands that change the world will go to the simulation.
+        if (command is SetSpeed setSpeed)
+        {
+            clock.SetSpeed(setSpeed.Speed);
         }
     }
 }

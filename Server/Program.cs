@@ -31,7 +31,8 @@ new WaterDemo(world, graph).Build(Point("Pump"), Point("Headquarters"), sandbox.
 new CrowdSpawner(world, graph, random).Spawn(sandbox.GetValue<int>("People"), area);
 var wander = new WanderSystem(world, graph, new AStarPathFindingAlgorithm(graph, connectivity), area, random);
 
-var clients = new WebSocketClientHub();
+var commands = new CommandQueue();
+var clients = new WebSocketClientHub(new JsonCommandReader(), commands);
 builder.Services.AddHostedService(_ => new GameLoop(
     wander,
     new ThirstSystem(world),
@@ -42,7 +43,8 @@ builder.Services.AddHostedService(_ => new GameLoop(
     new SnapshotBuilder(world),
     new JsonSnapshotSerializer(),
     clients,
-    sandbox.GetValue<int>("Speed")));
+    commands,
+    new GameClock()));
 
 var app = builder.Build();
 app.UseWebSockets();

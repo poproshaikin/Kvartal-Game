@@ -1,10 +1,11 @@
 using System.Collections.Concurrent;
 using System.Net.WebSockets;
 using System.Threading.Channels;
+using Kvartal.Sim.Commands;
 
 namespace Kvartal.Server;
 
-public sealed class WebSocketClientHub : IClientHub
+public sealed class WebSocketClientHub(ICommandReader reader, ICommandQueue commands) : IClientHub
 {
     private readonly ConcurrentDictionary<Channel<byte[]>, bool> _clients = new();
 
@@ -50,9 +51,11 @@ public sealed class WebSocketClientHub : IClientHub
         }
     }
 
-    // There are no commands yet: reading is only needed to notice that the client has closed.
-    private static async Task Receive(WebSocket socket, CancellationToken cancel)
+    // Commands are tiny and fit one frame; anything longer is ignored.
+    private async Task Receive(WebSocket socket, CancellationToken cancel)
     {
+        // One player for now.
+        var player = new PlayerId(1);
         var buffer = new byte[1024];
         while (socket.State == WebSocketState.Open)
         {
@@ -60,6 +63,11 @@ public sealed class WebSocketClientHub : IClientHub
             if (result.MessageType == WebSocketMessageType.Close)
             {
                 return;
+            }
+
+            if (result.EndOfMessage && reader.Read(buffer.AsSpan(0, result.Count), player) is { } command)
+            {
+                commands.Push(command);
             }
         }
     }

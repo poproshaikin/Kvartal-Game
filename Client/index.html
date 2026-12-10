@@ -10,12 +10,16 @@
       #stats { top: 0; left: 0; }
       #attribution { bottom: 0; right: 0; }
       #workers { top: 0; right: 0; }
+      #speed { position: fixed; bottom: 8px; left: 8px; display: flex; gap: 4px; }
+      #speed button { min-width: 40px; padding: 4px 8px; border: 0; background: #000a; color: #ddd; cursor: pointer; }
+      #speed button.active { background: #e8590c; color: #fff; }
     </style>
   </head>
   <body>
     <div id="stats"></div>
     <div id="attribution"></div>
     <div id="workers"></div>
+    <div id="speed"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

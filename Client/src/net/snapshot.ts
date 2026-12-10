@@ -18,6 +18,7 @@ export interface WorkerSnapshot {
 
 export interface Snapshot {
   tick: number;
+  speed: number;
   people: PersonSnapshot[];
   sites: SiteSnapshot[];
   workers: WorkerSnapshot[];
@@ -25,4 +26,11 @@ export interface Snapshot {
 
 export interface ISnapshotSource {
   subscribe(listener: (snapshot: Snapshot) => void): void;
+}
+
+// Mirrors the server's JsonCommandReader.
+export type Command = { type: 'setSpeed'; speed: number };
+
+export interface ICommandSender {
+  send(command: Command): void;
 }

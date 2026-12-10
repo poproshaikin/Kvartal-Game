@@ -1,6 +1,7 @@
-import type { ISnapshotSource, Snapshot } from './snapshot';
+import type { Command, ICommandSender, ISnapshotSource, Snapshot } from './snapshot';
 
-export class WebSocketSnapshotSource implements ISnapshotSource {
+export class WebSocketSnapshotSource implements ISnapshotSource, ICommandSender {
+  private socket?: WebSocket;
   private readonly listeners: ((snapshot: Snapshot) => void)[] = [];
 
   constructor(private readonly url: string) {
@@ -11,8 +12,13 @@ export class WebSocketSnapshotSource implements ISnapshotSource {
     this.listeners.push(listener);
   }
 
+  send(command: Command) {
+    if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(command));
+  }
+
   private connect() {
     const socket = new WebSocket(this.url);
+    this.socket = socket;
     socket.onmessage = (event) => {
       const snapshot = JSON.parse(event.data) as Snapshot;
       for (const listener of this.listeners) listener(snapshot);
