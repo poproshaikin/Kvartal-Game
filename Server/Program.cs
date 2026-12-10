@@ -26,19 +26,23 @@ var random = new Random();
 var sandbox = config.GetSection("Sandbox");
 var center = new Vector2(sandbox.GetValue<float>("X"), sandbox.GetValue<float>("Y"));
 var area = new AreaPicker(graph, connectivity).Pick(center, sandbox.GetValue<float>("Radius"));
+Vector2 Point(string key) => new(sandbox.GetValue<float>($"{key}:X"), sandbox.GetValue<float>($"{key}:Y"));
+new WaterDemo(world, graph).Build(Point("Pump"), Point("Headquarters"), sandbox.GetValue<int>("Haulers"));
 new CrowdSpawner(world, graph, random).Spawn(sandbox.GetValue<int>("People"), area);
 var wander = new WanderSystem(world, graph, new AStarPathFindingAlgorithm(graph, connectivity), area, random);
 
 var clients = new WebSocketClientHub();
 builder.Services.AddHostedService(_ => new GameLoop(
     wander,
+    new ThirstSystem(world),
     new Simulation(
         new WorkSystem(world, [new HaulExecutor(world, new StreetNavigator(graph, new AStarPathFindingAlgorithm(graph, connectivity)))]),
         new MovementSystem(world),
         new ProductionSystem(world)),
     new SnapshotBuilder(world),
     new JsonSnapshotSerializer(),
-    clients));
+    clients,
+    sandbox.GetValue<int>("Speed")));
 
 var app = builder.Build();
 app.UseWebSockets();

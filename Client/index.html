@@ -6,14 +6,16 @@
     <style>
       body { margin: 0; overflow: hidden; font: 12px system-ui, sans-serif; color: #ddd; }
       canvas { display: block; cursor: grab; }
-      #stats, #attribution { position: fixed; padding: 4px 8px; background: #000a; white-space: pre; }
+      #stats, #attribution, #workers { position: fixed; padding: 4px 8px; background: #000a; white-space: pre; }
       #stats { top: 0; left: 0; }
       #attribution { bottom: 0; right: 0; }
+      #workers { top: 0; right: 0; }
     </style>
   </head>
   <body>
     <div id="stats"></div>
     <div id="attribution"></div>
+    <div id="workers"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

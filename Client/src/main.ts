@@ -7,7 +7,9 @@ import { theme } from './theme';
 import { Camera } from './view/camera';
 import { FrameStats } from './view/frameStats';
 import { PeopleView } from './view/peopleView';
+import { SitesView } from './view/sitesView';
 import type { IView } from './view/view';
+import { WorkerList } from './view/workerList';
 
 const app = new Application();
 await app.init({
@@ -27,20 +29,23 @@ document.getElementById('attribution')!.textContent = map.attribution;
 const source: ISnapshotSource = new WebSocketSnapshotSource(`ws://${location.host}/ws`);
 const camera = new Camera(app.canvas);
 
-// Start looking at wherever the people are.
+// Start looking at the headquarters, or wherever the people are.
 let centered = false;
 let count = 0;
 source.subscribe((snapshot) => {
   count = snapshot.people.length;
   if (centered || count === 0) return;
   centered = true;
+  const home = snapshot.sites.find((s) => s.headquarters);
+  if (home) return camera.lookAt(home.x, home.y);
   camera.lookAt(
     snapshot.people.reduce((sum, p) => sum + p[1], 0) / count,
     snapshot.people.reduce((sum, p) => sum + p[2], 0) / count,
   );
 });
 
-const views: IView[] = [...createMapLayers(map), new PeopleView(app.renderer, source)];
+const views: IView[] = [...createMapLayers(map), new PeopleView(app.renderer, source), new SitesView(source)];
+new WorkerList(document.getElementById('workers')!, source);
 const world = new Container();
 world.addChild(...views.map((v) => v.container));
 app.stage.addChild(world);

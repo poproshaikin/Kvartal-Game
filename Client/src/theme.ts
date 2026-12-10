@@ -58,8 +58,18 @@ export const theme = {
     kerbMinScale: 1,
   },
 
+  sites: {
+    headquarters: 0xe8590c,
+    other: 0x2f6f8f,
+    outline: 0xffffff,
+    label: { fontFamily: 'system-ui', fontSize: 13, fill: 0xffffff, stroke: { color: 0x000000, width: 3 }, align: 'center' },
+  } as const,
+
   people: {
     color: 0x2457c5,
+    workerColor: 0xe8590c,
+    // Workers are drawn this many times bigger.
+    workerSize: 1.6,
     outline: 0xffffff,
     radiusMeters: 1,
     // Zoomed out, people stay visible as dots of this size.

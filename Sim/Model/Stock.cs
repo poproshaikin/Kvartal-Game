@@ -5,6 +5,8 @@ public sealed class Stock
 {
     private readonly Dictionary<ResourceId, double> _amounts = new();
 
+    public IReadOnlyDictionary<ResourceId, double> Amounts => _amounts;
+
     public double Get(ResourceId id) => _amounts.GetValueOrDefault(id);
 
     public void Add(ResourceAmount item) => _amounts[item.Resource] = Get(item.Resource) + item.Amount;
@@ -19,7 +21,7 @@ public sealed class Stock
 
         foreach (var item in items)
         {
-            _amounts[item.Resource] -= item.Amount;
+            _amounts[item.Resource] = Get(item.Resource) - item.Amount;
         }
 
         return true;

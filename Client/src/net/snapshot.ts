@@ -1,9 +1,26 @@
 // Mirrors the server's JsonSnapshotSerializer.
 export type PersonSnapshot = [id: number, x: number, y: number];
 
+export interface SiteSnapshot {
+  id: number;
+  x: number;
+  y: number;
+  headquarters: boolean;
+  produces: string[];
+  stock: Record<string, number>;
+}
+
+export interface WorkerSnapshot {
+  id: number;
+  cargo: number;
+  idle: string | null;
+}
+
 export interface Snapshot {
   tick: number;
   people: PersonSnapshot[];
+  sites: SiteSnapshot[];
+  workers: WorkerSnapshot[];
 }
 
 export interface ISnapshotSource {
