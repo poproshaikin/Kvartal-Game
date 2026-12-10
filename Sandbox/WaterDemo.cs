@@ -27,7 +27,7 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
 
         for (var i = 0; i < haulers; i++)
         {
-            var person = new Person { Id = new PersonId(i), Position = home.Position };
+            var person = new Person { Id = new PersonId(i), Position = home.Position, Owner = new PlayerId(1) };
             person.Assignments.Add(new Assignment(new Haul(route.Id, Water), 1));
             world.People.Add(person.Id, person);
         }

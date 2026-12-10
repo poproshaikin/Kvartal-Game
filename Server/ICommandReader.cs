@@ -1,4 +1,5 @@
 using Kvartal.Sim.Commands;
+using Kvartal.Sim.Model;
 
 namespace Kvartal.Server;
 

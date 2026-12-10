@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net.WebSockets;
 using System.Threading.Channels;
 using Kvartal.Sim.Commands;
+using Kvartal.Sim.Model;
 
 namespace Kvartal.Server;
 

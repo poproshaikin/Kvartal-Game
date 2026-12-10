@@ -6,6 +6,9 @@ public sealed class Person
 {
     public required PersonId Id { get; init; }
 
+    /// <summary>Whose person this is; null for a passer-by.</summary>
+    public PlayerId? Owner { get; set; }
+
     /// <summary>Meters from the map origin.</summary>
     public Vector2 Position { get; set; }
 

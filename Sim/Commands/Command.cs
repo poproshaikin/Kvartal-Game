@@ -1,6 +1,6 @@
-namespace Kvartal.Sim.Commands;
+using Kvartal.Sim.Model;
 
-public readonly record struct PlayerId(int Value);
+namespace Kvartal.Sim.Commands;
 
 /// <summary>A request from a player. The interface never changes the world itself.</summary>
 public abstract record Command(PlayerId Player);
