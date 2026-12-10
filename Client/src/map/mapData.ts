@@ -14,6 +14,7 @@ export interface Road {
 }
 
 export interface Building {
+  class: string;
   outer: Point[];
   holes?: Point[][];
 }

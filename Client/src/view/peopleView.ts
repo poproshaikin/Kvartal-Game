@@ -23,7 +23,9 @@ export class PeopleView implements IView {
 
   constructor(renderer: Renderer, source: ISnapshotSource) {
     this.texture = renderer.generateTexture(
-      new Graphics().circle(0, 0, TEXTURE_RADIUS).fill(theme.people.color));
+      new Graphics()
+        .circle(0, 0, TEXTURE_RADIUS).fill(theme.people.outline)
+        .circle(0, 0, TEXTURE_RADIUS * 0.7).fill(theme.people.color));
     source.subscribe((snapshot) => this.receive(snapshot));
   }
 
