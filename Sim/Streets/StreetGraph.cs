@@ -1,4 +1,4 @@
-namespace Kvartal.Sim;
+namespace Kvartal.Sim.Streets;
 
 /// <summary>Street network from the map. Never changes during the game.</summary>
 public sealed class StreetGraph

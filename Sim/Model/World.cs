@@ -1,4 +1,4 @@
-namespace Kvartal.Sim;
+namespace Kvartal.Sim.Model;
 
 /// <summary>The whole game state. Data only.</summary>
 public sealed class World

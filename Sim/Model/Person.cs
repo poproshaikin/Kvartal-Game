@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Kvartal.Sim;
+namespace Kvartal.Sim.Model;
 
 public sealed class Person
 {

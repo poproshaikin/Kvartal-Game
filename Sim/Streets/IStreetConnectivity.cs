@@ -1,4 +1,4 @@
-namespace Kvartal.Sim;
+namespace Kvartal.Sim.Streets;
 
 public interface IStreetConnectivity
 {

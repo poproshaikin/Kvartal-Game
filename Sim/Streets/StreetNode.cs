@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Kvartal.Sim;
+namespace Kvartal.Sim.Streets;
 
 /// <summary>A point on the street network.</summary>
 /// <param name="Position">Meters from the map origin.</param>

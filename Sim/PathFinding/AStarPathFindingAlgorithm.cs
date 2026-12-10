@@ -1,6 +1,7 @@
 using System.Numerics;
+using Kvartal.Sim.Streets;
 
-namespace Kvartal.Sim;
+namespace Kvartal.Sim.PathFinding;
 
 /// <summary>A* with straight-line distance as the heuristic. Not thread safe: buffers are reused.</summary>
 public sealed class AStarPathFindingAlgorithm(StreetGraph graph, IStreetConnectivity connectivity)

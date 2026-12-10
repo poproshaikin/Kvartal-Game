@@ -1,4 +1,4 @@
-namespace Kvartal.Sim;
+namespace Kvartal.Sim.PathFinding;
 
 public interface IPathFindingAlgorithm
 {

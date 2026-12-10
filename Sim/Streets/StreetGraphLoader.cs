@@ -1,7 +1,7 @@
 using System.Numerics;
 using System.Text.Json;
 
-namespace Kvartal.Sim;
+namespace Kvartal.Sim.Streets;
 
 /// <summary>Builds the street graph from the roads of a map.json (see maps/FORMAT.md).</summary>
 public sealed class StreetGraphLoader : IStreetGraphLoader

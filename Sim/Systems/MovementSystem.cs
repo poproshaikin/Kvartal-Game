@@ -1,6 +1,7 @@
 using System.Numerics;
+using Kvartal.Sim.Model;
 
-namespace Kvartal.Sim;
+namespace Kvartal.Sim.Systems;
 
 /// <summary>Moves people along their paths. Does not decide where to go.</summary>
 public sealed class MovementSystem(World world) : IMovementSystem

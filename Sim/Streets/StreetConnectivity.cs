@@ -1,4 +1,4 @@
-namespace Kvartal.Sim;
+namespace Kvartal.Sim.Streets;
 
 /// <summary>Labels every connected piece of the graph once, then answers instantly.</summary>
 public sealed class StreetConnectivity : IStreetConnectivity
