@@ -1,0 +1,1 @@
+{"id": "leftbank", "name": "Лівий берег Києва", "level": "city", "bbox": [30.535, 50.365, 30.735, 50.55], "margin_m": 0, "raw": "data/raw/leftbank-full.osm.json", "clip": "left-of-dnipro", "generate": {}, "pbf": "data/raw/geofabrik/ukraine.osm.pbf"}
