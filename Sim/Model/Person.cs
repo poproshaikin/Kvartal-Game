@@ -25,5 +25,6 @@ public sealed class Person
     public IdleReason? Idle { get; set; }
 
     public Stock Cargo { get; } = new();
-    public double CarryCapacity { get; set; } = 20;
+    /// <summary>What these hands can carry; a cart will change it.</summary>
+    public CarryLimit Limit { get; set; } = new(40, 20);
 }

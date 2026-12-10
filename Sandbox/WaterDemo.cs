@@ -12,6 +12,9 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
 
     public void Build(Vector2 pump, Vector2 headquarters, int haulers, IReadOnlyList<Quarter> quarters)
     {
+        // A liter of water takes a liter and weighs a kilogram.
+        world.Resources[Water] = new ResourceKind(Water, 1, 1);
+
         var source = new Site
         {
             Id = new SiteId(1),

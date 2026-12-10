@@ -4,7 +4,8 @@ using Kvartal.Sim.PathFinding;
 
 namespace Kvartal.Sim.Systems;
 
-public sealed class HaulExecutor(World world, INavigator navigator, IInfluenceSystem influence) : IWorkExecutor
+public sealed class HaulExecutor(World world, INavigator navigator, IInfluenceSystem influence, ILoadCalculator loads)
+    : IWorkExecutor
 {
     public bool Handles(Work work) => work is Haul;
 
@@ -114,7 +115,7 @@ public sealed class HaulExecutor(World world, INavigator navigator, IInfluenceSy
         var route = world.Routes[hauling.Haul.Route];
         var from = world.Sites[route.From];
 
-        var load = new ResourceAmount(resource, Math.Min(from.Stock.Get(resource), person.CarryCapacity));
+        var load = new ResourceAmount(resource, Math.Min(from.Stock.Get(resource), loads.Room(person, resource)));
         if (load.Amount <= 0 || !from.Stock.TryTake([load]))
         {
             person.Current = null;
@@ -154,13 +155,13 @@ public sealed class HaulExecutor(World world, INavigator navigator, IInfluenceSy
                 && world.Routes[hauling.Haul.Route].To == destination)
             {
                 // Someone still going for the load is expected to bring a full one.
-                total += hauling.Stage == HaulStage.ToSource ? person.CarryCapacity : person.Cargo.Get(resource);
+                total += hauling.Stage == HaulStage.ToSource ? loads.Room(person, resource) : person.Cargo.Get(resource);
             }
 
             // One-off deliveries to the same place count too.
             if (person.Current is Delivering trip && trip.Resource == resource && trip.To == destination)
             {
-                total += trip.Stage == HaulStage.ToSource ? person.CarryCapacity : person.Cargo.Get(resource);
+                total += trip.Stage == HaulStage.ToSource ? loads.Room(person, resource) : person.Cargo.Get(resource);
             }
         }
 

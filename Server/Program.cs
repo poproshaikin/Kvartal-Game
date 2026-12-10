@@ -61,7 +61,13 @@ var areas = new JsonAreaPublisher(world, new SupplyAreaBuilder(
 // Liters per person per day: drinking, cooking and a poor wash.
 ResourceAmount[] needs = [new ResourceAmount(WaterDemo.Water, 10)];
 var influence = new InfluenceSystem(world, needs);
-IWorkExecutor[] executors = [new HaulExecutor(world, navigator, influence), new DeliverExecutor(world, navigator, influence), new RepairExecutor(world, navigator)];
+var loads = new LoadCalculator(world);
+IWorkExecutor[] executors =
+[
+    new HaulExecutor(world, navigator, influence, loads),
+    new DeliverExecutor(world, navigator, influence, loads),
+    new RepairExecutor(world, navigator),
+];
 var commands = new CommandQueue();
 var clients = new WebSocketClientHub(new JsonCommandReader(), commands);
 var consumption = new ConsumptionSystem(world, needs);
