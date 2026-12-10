@@ -9,7 +9,19 @@ public sealed class Stock
 
     public double Get(ResourceId id) => _amounts.GetValueOrDefault(id);
 
-    public void Add(ResourceAmount item) => _amounts[item.Resource] = Get(item.Resource) + item.Amount;
+    /// <summary>How much fits at most. No entry means no limit.</summary>
+    public Dictionary<ResourceId, double> Capacity { get; } = new();
+
+    public double Room(ResourceId id) =>
+        Capacity.TryGetValue(id, out var capacity) ? Math.Max(0, capacity - Get(id)) : double.PositiveInfinity;
+
+    /// <returns>How much actually fit.</returns>
+    public double Add(ResourceAmount item)
+    {
+        var added = Math.Min(item.Amount, Room(item.Resource));
+        _amounts[item.Resource] = Get(item.Resource) + added;
+        return added;
+    }
 
     /// <summary>Takes everything or nothing.</summary>
     public bool TryTake(IReadOnlyList<ResourceAmount> items)

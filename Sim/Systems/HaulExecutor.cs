@@ -23,6 +23,23 @@ public sealed class HaulExecutor(World world, INavigator navigator) : IWorkExecu
         var from = world.Sites[route.From];
         var to = world.Sites[route.To];
 
+        if (to.Stock.Room(haul.Resource) <= 0)
+        {
+            return IdleReason.NoRoom;
+        }
+
+        // Something left in hands from before goes to the destination first.
+        if (person.Cargo.Get(haul.Resource) > 0)
+        {
+            if (!navigator.TrySend(person, to.Position))
+            {
+                return IdleReason.NoPath;
+            }
+
+            person.Current = new Hauling(haul, HaulStage.ToDestination);
+            return null;
+        }
+
         if (!to.Targets.TryGetValue(haul.Resource, out var target))
         {
             return IdleReason.NoTarget;
@@ -118,8 +135,9 @@ public sealed class HaulExecutor(World world, INavigator navigator) : IWorkExecu
     {
         var resource = hauling.Haul.Resource;
         var cargo = new ResourceAmount(resource, person.Cargo.Get(resource));
-        person.Cargo.TryTake([cargo]);
-        world.Sites[world.Routes[hauling.Haul.Route].To].Stock.Add(cargo);
+        // What does not fit stays in hands.
+        var added = world.Sites[world.Routes[hauling.Haul.Route].To].Stock.Add(cargo);
+        person.Cargo.TryTake([cargo with { Amount = added }]);
         person.Current = null;
     }
 

@@ -17,5 +17,6 @@ export const uk = {
     EnoughStock: 'запасу досить',
     SourceEmpty: 'на джерелі порожньо',
     NoPath: 'нема дороги',
+    NoRoom: 'склад повний',
   } as Record<string, string>,
 };

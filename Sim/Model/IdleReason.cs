@@ -7,4 +7,5 @@ public enum IdleReason
     EnoughStock,
     SourceEmpty,
     NoPath,
+    NoRoom,
 }

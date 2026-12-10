@@ -19,6 +19,8 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
         };
         var home = new Site { Id = new SiteId(2), Position = OnStreet(headquarters), IsHeadquarters = true, Owner = new PlayerId(1) };
         home.Targets[Water] = new StockTarget { Low = 60, Enough = 100 };
+        source.Stock.Capacity[Water] = 100;
+        home.Stock.Capacity[Water] = 200;
         world.Sites.Add(source.Id, source);
         world.Sites.Add(home.Id, home);
 

@@ -21,6 +21,7 @@ public sealed record SiteSnapshot(
     bool Headquarters,
     IReadOnlyList<string> Produces,
     IReadOnlyDictionary<string, double> Stock,
+    IReadOnlyDictionary<string, double> Capacity,
     IReadOnlyDictionary<string, double> DaysLeft);
 
 /// <summary>Extra facts about one of the player's own people.</summary>

@@ -21,6 +21,25 @@ public sealed class DeliverExecutor(World world, INavigator navigator) : IWorkEx
     public IdleReason? TryStart(Person person, Assignment assignment)
     {
         var order = (Deliver)assignment.Work;
+        var to = world.Sites[order.To];
+        if (to.Stock.Room(order.Resource) <= 0)
+        {
+            return IdleReason.NoRoom;
+        }
+
+        // Already holding some: bring it straight away.
+        if (person.Cargo.Get(order.Resource) > 0)
+        {
+            if (!navigator.TrySend(person, to.Position))
+            {
+                return IdleReason.NoPath;
+            }
+
+            // The source does not matter on the way to the destination.
+            person.Current = new Delivering(assignment.Id, order.To, order.To, order.Resource, HaulStage.ToDestination);
+            return null;
+        }
+
         if (Source(person, order) is not { } source)
         {
             return IdleReason.SourceEmpty;
@@ -89,8 +108,9 @@ public sealed class DeliverExecutor(World world, INavigator navigator) : IWorkEx
     private void Unload(Person person, Delivering trip)
     {
         var cargo = new ResourceAmount(trip.Resource, person.Cargo.Get(trip.Resource));
-        person.Cargo.TryTake([cargo]);
-        world.Sites[trip.To].Stock.Add(cargo);
+        // What does not fit stays in hands.
+        var added = world.Sites[trip.To].Stock.Add(cargo);
+        person.Cargo.TryTake([cargo with { Amount = added }]);
         person.Current = null;
 
         // The order may have been taken away while the load was on the way.
@@ -100,7 +120,7 @@ public sealed class DeliverExecutor(World world, INavigator navigator) : IWorkEx
         }
 
         var index = person.Assignments.IndexOf(assignment);
-        var left = order.Amount - cargo.Amount;
+        var left = order.Amount - added;
         if (left <= Negligible)
         {
             person.Assignments.RemoveAt(index);

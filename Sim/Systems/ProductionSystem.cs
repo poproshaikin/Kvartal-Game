@@ -22,8 +22,9 @@ public sealed class ProductionSystem(World world) : IProductionSystem
         {
             if (site.BatchElapsed is null)
             {
-                // Inputs are taken when a batch starts.
-                if (!site.Stock.TryTake(production.Inputs))
+                // A batch starts only if its outputs will fit; inputs are taken at the start.
+                if (production.Outputs.Any(o => site.Stock.Room(o.Resource) < o.Amount)
+                    || !site.Stock.TryTake(production.Inputs))
                 {
                     return;
                 }
