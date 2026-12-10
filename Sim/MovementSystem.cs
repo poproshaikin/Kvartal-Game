@@ -3,9 +3,9 @@ using System.Numerics;
 namespace Kvartal.Sim;
 
 /// <summary>Moves people along their paths. Does not decide where to go.</summary>
-public sealed class MovementSystem
+public sealed class MovementSystem(World world)
 {
-    public void Step(World world, float dt)
+    public void Step(float dt)
     {
         foreach (var person in world.People.Values)
         {
