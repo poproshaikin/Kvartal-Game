@@ -18,10 +18,14 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
         var source = new Site
         {
             Id = new SiteId(1),
+            Kind = "pump",
             Position = OnStreet(pump),
             Production = new Production([], [new ResourceAmount(Water, 20)], 20),
         };
-        var home = new Site { Id = new SiteId(2), Position = OnStreet(headquarters), IsHeadquarters = true, Owner = new PlayerId(1) };
+        var home = new Site
+        {
+            Id = new SiteId(2), Kind = Site.HeadquartersKind, Position = OnStreet(headquarters), Owner = new PlayerId(1),
+        };
         home.Targets[Water] = new StockTarget { Low = 60, Enough = 100 };
         source.Stock.Capacity[Water] = 100;
         home.Stock.Capacity[Water] = 200;
@@ -56,7 +60,7 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
             .Where(q => q.Residents >= 200 && Vector2.Distance(q.Position, home.Position) >= 150)
             .MinBy(q => Vector2.DistanceSquared(q.Position, home.Position))!;
 
-        var point = new Site { Id = new SiteId(3), Position = OnStreet(quarter.Position) };
+        var point = new Site { Id = new SiteId(3), Kind = "supplyPoint", Position = OnStreet(quarter.Position) };
         point.Targets[Water] = new StockTarget { Low = 500, Enough = 1000 };
         point.Stock.Capacity[Water] = 1000;
         world.Sites.Add(point.Id, point);

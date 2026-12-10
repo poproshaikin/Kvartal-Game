@@ -24,8 +24,6 @@ public sealed class JsonSnapshotSerializer : ISnapshotSerializer
             snapshot.Sites,
             snapshot.Routes,
             snapshot.Workers,
-            snapshot.Communities,
-            snapshot.Substations,
-            snapshot.Vehicles,
+            snapshot.Communities,            snapshot.Vehicles,
         }, Options);
 }

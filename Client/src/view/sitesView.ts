@@ -17,7 +17,10 @@ export class SitesView implements IView {
 
   constructor(source: ISnapshotSource) {
     source.subscribe((snapshot) =>
-      snapshot.sites.forEach((site) => this.show(site, snapshot.communities.find((c) => c.supplyPoint === site.id))),
+      snapshot.sites
+        // Substations are drawn by the power view.
+        .filter((site) => site.kind !== 'substation')
+        .forEach((site) => this.show(site, snapshot.communities.find((c) => c.supplyPoint === site.id))),
     );
   }
 

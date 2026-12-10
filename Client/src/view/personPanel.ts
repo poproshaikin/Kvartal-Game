@@ -74,7 +74,7 @@ export class PersonPanel implements IView {
     const substation = this.power.brokenAt(x, y, CLICK_RADIUS_PIXELS / scale);
     if (this.selected === undefined && previous !== undefined && substation !== undefined) {
       this.selected = previous;
-      this.sender.send({ type: 'repair', person: previous, substation, priority: 1 });
+      this.sender.send({ type: 'repair', person: previous, site: substation, priority: 1 });
     }
     this.render();
   }
@@ -122,7 +122,7 @@ export class PersonPanel implements IView {
 
   private describe(snapshot: Snapshot, a: WorkerSnapshot['assignments'][number]) {
     if (a.vehicle !== null) return uk.takeCart;
-    if (a.substation !== null)return uk.repair(this.power.nameOf(a.substation));
+    if (a.repair !== null) return uk.repair(this.power.nameOf(a.repair));
     const resource = uk.resources[a.resource] ?? a.resource;
     const route = snapshot.routes.find((r) => r.id === a.route);
     if (route) return uk.haul(resource, siteName(snapshot, route.from), siteName(snapshot, route.to));

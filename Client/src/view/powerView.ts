@@ -5,13 +5,16 @@ import type { ISnapshotSource, Snapshot } from '../net/snapshot';
 import { theme } from '../theme';
 import type { IView, Viewport } from './view';
 
+// Mirrors the server's PowerGridLoader.FirstSiteId.
+const FIRST_SITE_ID = 1000;
+
 /** Substations, and lights in the windows of the quarters the working ones supply. */
 export class PowerView implements IView {
   readonly container = new Container();
   private readonly lights = new Graphics();
   private readonly markers = new Graphics();
   private readonly labels = new Container();
-  // Same order as on the server, so the index is the id.
+  // Same order as on the server: a site id is FIRST_SITE_ID plus the index here.
   private readonly substations: Poi[];
   private working = new Set<number>();
   private drawn = '';
@@ -31,19 +34,20 @@ export class PowerView implements IView {
     for (const label of this.labels.children) label.scale.set(1 / view.scale);
   }
 
-  /** The broken substation at this point, if any. */
+  /** The site id of the broken substation at this point, if any. */
   brokenAt(x: number, y: number, radius: number): number | undefined {
     const reach = Math.max(radius, theme.power.size);
     const index = this.substations.findIndex((s) => Math.hypot(s.x - x, s.y - y) <= reach);
-    return index < 0 || this.working.has(index) ? undefined : index;
+    return index < 0 || this.working.has(index) ? undefined : FIRST_SITE_ID + index;
   }
 
-  nameOf(id: number) {
-    return this.substations[id]?.name ?? uk.substation;
+  nameOf(site: number) {
+    return this.substations[site - FIRST_SITE_ID]?.name ?? uk.kinds.substation;
   }
 
   private show(snapshot: Snapshot) {
-    const state = snapshot.substations.map((s) => [s.id, Math.floor(s.progress * 100)]);
+    const touched = snapshot.sites.filter((s) => s.kind === 'substation');
+    const state = touched.map((s) => [s.id - FIRST_SITE_ID, Math.floor((s.repair ?? 1) * 100)]);
     const key = JSON.stringify(state);
     if (key === this.drawn) return;
     this.drawn = key;
@@ -59,7 +63,7 @@ export class PowerView implements IView {
       this.labels.addChild(label);
     }
 
-    const lit = snapshot.substations.flatMap((s) => s.quarters);
+    const lit = touched.flatMap((s) => s.lit);
     const litKey = lit.join();
     if (litKey === this.litKey) return;
     this.litKey = litKey;

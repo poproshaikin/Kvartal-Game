@@ -4,7 +4,7 @@ using Kvartal.Sim.PathFinding;
 
 namespace Kvartal.Sim.Systems;
 
-/// <summary>Several people on one substation finish it sooner.</summary>
+/// <summary>Several people on one site finish it sooner.</summary>
 public sealed class RepairExecutor(World world, INavigator navigator) : IWorkExecutor
 {
     public bool Handles(Work work) => work is Repair;
@@ -12,24 +12,24 @@ public sealed class RepairExecutor(World world, INavigator navigator) : IWorkExe
     public bool Handles(Activity activity) => activity is Repairing;
 
     public float DistanceTo(Person person, Work work) =>
-        Vector2.Distance(person.Position, world.Substations[((Repair)work).Substation].Position);
+        Vector2.Distance(person.Position, world.Sites[((Repair)work).Site].Position);
 
     public IdleReason? TryStart(Person person, Assignment assignment)
     {
-        var substation = world.Substations[((Repair)assignment.Work).Substation];
-        if (substation.Working)
+        var site = world.Sites[((Repair)assignment.Work).Site];
+        if (!site.Broken)
         {
             // Somebody else finished it.
             person.Assignments.Remove(assignment);
             return IdleReason.NoAssignments;
         }
 
-        if (!navigator.TrySend(person, substation.Position))
+        if (!navigator.TrySend(person, site.Position))
         {
             return IdleReason.NoPath;
         }
 
-        person.Current = new Repairing(assignment.Id, substation.Id);
+        person.Current = new Repairing(assignment.Id, site.Id);
         return null;
     }
 
@@ -42,9 +42,9 @@ public sealed class RepairExecutor(World world, INavigator navigator) : IWorkExe
         }
 
         var repairing = (Repairing)person.Current!;
-        var substation = world.Substations[repairing.Substation];
-        substation.Repaired = Math.Min(substation.Repaired + dt, substation.RepairSeconds);
-        if (substation.Working)
+        var job = world.Sites[repairing.Site].Repair!;
+        job.Done = Math.Min(job.Done + dt, job.Seconds);
+        if (job.Finished)
         {
             person.Assignments.RemoveAll(a => a.Id == repairing.Assignment);
             person.Current = null;

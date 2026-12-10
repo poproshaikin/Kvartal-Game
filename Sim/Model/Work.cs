@@ -15,8 +15,8 @@ public sealed record Haul(RouteId Route, ResourceId Resource) : Work
 /// <summary>One-off: go to a standing vehicle and take it.</summary>
 public sealed record TakeVehicle(VehicleId Vehicle) : Work;
 
-/// <summary>One-off: repair a substation until it works.</summary>
-public sealed record Repair(SubstationId Substation) : Work;
+/// <summary>One-off: repair a broken site until it works.</summary>
+public sealed record Repair(SiteId Site) : Work;
 
 /// <param name="Priority">1 is the most important.</param>
 public sealed record Assignment(AssignmentId Id, Work Work, int Priority);

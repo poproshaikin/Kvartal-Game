@@ -5,6 +5,6 @@ namespace Kvartal.Sim.Power;
 
 public interface IPowerGridLoader
 {
-    /// <summary>The substations of a map, all broken, each with the quarters closest to it.</summary>
-    IReadOnlyList<Substation> Load(Stream map, IReadOnlyList<Quarter> quarters, double repairSeconds);
+    /// <summary>The substations of a map as broken sites, each powering the quarters closest to it.</summary>
+    IReadOnlyList<Site> Load(Stream map, IReadOnlyList<Quarter> quarters, double repairSeconds);
 }

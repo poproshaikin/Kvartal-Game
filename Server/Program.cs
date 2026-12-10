@@ -34,7 +34,7 @@ using (var map = File.OpenRead(mapPath))
 {
     foreach (var substation in new PowerGridLoader().Load(map, quarters, repairSeconds))
     {
-        world.Substations.Add(substation.Id, substation);
+        world.Sites.Add(substation.Id, substation);
     }
 }
 

@@ -11,8 +11,8 @@ public sealed record Delivering(AssignmentId Assignment, SiteId From, SiteId To,
 
 public sealed record Fetching(AssignmentId Assignment, VehicleId Vehicle) : Activity;
 
-/// <summary>Walking to the substation, then working on it.</summary>
-public sealed record Repairing(AssignmentId Assignment, SubstationId Substation) : Activity;
+/// <summary>Walking to the broken site, then working on it.</summary>
+public sealed record Repairing(AssignmentId Assignment, SiteId Site) : Activity;
 
 public enum HaulStage
 {

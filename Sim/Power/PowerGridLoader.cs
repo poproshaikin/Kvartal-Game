@@ -6,16 +6,18 @@ using Kvartal.Sim.Quarters;
 namespace Kvartal.Sim.Power;
 
 /// <summary>
-/// Reads the substations from the points of interest of a map.json. A substation's id is its place among them,
-/// so the client can tell which is which from the same file.
+/// Reads the substations from the points of interest of a map.json. A substation's site id is FirstSiteId plus
+/// its place among them, so the client can tell which is which from the same file.
 /// </summary>
 public sealed class PowerGridLoader : IPowerGridLoader
 {
+    public const int FirstSiteId = 1000;
+
     private sealed record MapDto(PoiDto[] Pois);
 
     private sealed record PoiDto(string Kind, float X, float Y);
 
-    public IReadOnlyList<Substation> Load(Stream map, IReadOnlyList<Quarter> quarters, double repairSeconds)
+    public IReadOnlyList<Site> Load(Stream map, IReadOnlyList<Quarter> quarters, double repairSeconds)
     {
         var dto = JsonSerializer.Deserialize<MapDto>(map, JsonSerializerOptions.Web)
                   ?? throw new InvalidDataException("Map is empty.");
@@ -34,9 +36,13 @@ public sealed class PowerGridLoader : IPowerGridLoader
         }
 
         return positions
-            .Select((position, i) => new Substation
+            .Select((position, i) => new Site
             {
-                Id = new SubstationId(i), Position = position, Quarters = supplied[i], RepairSeconds = repairSeconds,
+                Id = new SiteId(FirstSiteId + i),
+                Kind = "substation",
+                Position = position,
+                Repair = new RepairJob { Seconds = repairSeconds },
+                Power = new PowerSupply(supplied[i]),
             })
             .ToArray();
     }

@@ -13,8 +13,10 @@ public sealed class SnapshotBuilder(
             .ToArray();
 
         var sites = world.Sites.Values
+            .Where(s => !Untouched(s))
             .Select(s => new SiteSnapshot(
                 s.Id.Value,
+                s.Kind,
                 s.Position.X,
                 s.Position.Y,
                 s.IsHeadquarters,
@@ -22,7 +24,9 @@ public sealed class SnapshotBuilder(
                 s.Stock.Amounts.ToDictionary(a => a.Key.Value, a => a.Value),
                 s.Stock.Capacity.ToDictionary(c => c.Key.Value, c => c.Value),
                 consumption.DaysLeft(s).ToDictionary(d => d.Key.Value, d => d.Value),
-                world.Communities.Values.FirstOrDefault(c => c.SupplyPoint == s.Id)?.Residents))
+                world.Communities.Values.FirstOrDefault(c => c.SupplyPoint == s.Id)?.Residents,
+                s.Repair is { } job ? job.Done / job.Seconds : null,
+                s.Power is { } power && !s.Broken ? power.Quarters : []))
             .ToArray();
 
         var routes = world.Routes.Values
@@ -47,17 +51,15 @@ public sealed class SnapshotBuilder(
                 c.Memory.Where(m => m.Key.Player == viewer).ToDictionary(m => m.Key.Kind.ToString(), m => m.Value)))
             .ToArray();
 
-        var substations = world.Substations.Values
-            .Where(s => s.Repaired > 0)
-            .Select(s => new SubstationSnapshot(s.Id.Value, s.Repaired / s.RepairSeconds, s.Working ? s.Quarters : []))
-            .ToArray();
-
         var vehicles = world.Vehicles.Values
             .Select(v => new VehicleSnapshot(v.Id.Value, v.Kind, v.Position.X, v.Position.Y, v.Holder?.Value))
             .ToArray();
 
-        return new Snapshot(tick, people, sites, routes, workers, communities, substations, vehicles);
+        return new Snapshot(tick, people, sites, routes, workers, communities, vehicles);
     }
+
+    private static bool Untouched(Site site) =>
+        site.Power is not null && site.Repair is { Done: 0 } && site.Stock.Amounts.Count == 0;
 
     private static AssignmentSnapshot Describe(Assignment assignment) => assignment.Work switch
     {
@@ -70,7 +72,7 @@ public sealed class SnapshotBuilder(
             assignment.Id.Value, assignment.Priority, "", Vehicle: take.Vehicle.Value),
         // No resource is involved in a repair.
         Repair repair => new AssignmentSnapshot(
-            assignment.Id.Value, assignment.Priority, "", Substation: repair.Substation.Value),
+            assignment.Id.Value, assignment.Priority, "", Repair: repair.Site.Value),
         _ => throw new NotSupportedException(assignment.Work.GetType().Name),
     };
 }

@@ -10,15 +10,9 @@ public sealed record Snapshot(
     IReadOnlyList<RouteSnapshot> Routes,
     IReadOnlyList<WorkerSnapshot> Workers,
     IReadOnlyList<CommunitySnapshot> Communities,
-    IReadOnlyList<SubstationSnapshot> Substations,
     IReadOnlyList<VehicleSnapshot> Vehicles);
 
 public sealed record VehicleSnapshot(int Id, string Kind, float X, float Y, int? Holder);
-
-/// <summary>Only substations somebody has worked on; the rest are as the map has them, broken.</summary>
-/// <param name="Progress">1 when it works.</param>
-/// <param name="Quarters">The lit quarters, empty until it works.</param>
-public sealed record SubstationSnapshot(int Id, double Progress, IReadOnlyList<int> Quarters);
 
 /// <summary>How a community regards the viewing player, and what for.</summary>
 public sealed record CommunitySnapshot(
@@ -31,8 +25,10 @@ public readonly record struct RouteSnapshot(int Id, int From, int To);
 
 public readonly record struct PersonSnapshot(int Id, float X, float Y);
 
+/// <summary>Substations nobody has touched are left out: the client knows them from the map, broken.</summary>
 public sealed record SiteSnapshot(
     int Id,
+    string Kind,
     float X,
     float Y,
     bool Headquarters,
@@ -41,7 +37,11 @@ public sealed record SiteSnapshot(
     IReadOnlyDictionary<string, double> Capacity,
     IReadOnlyDictionary<string, double> DaysLeft,
     // Set for the supply point of a community.
-    int? Residents);
+    int? Residents,
+    // How far the repair is, 0 to 1; null if the site never was broken.
+    double? Repair,
+    // The quarters it lights, empty until it works.
+    IReadOnlyList<int> Lit);
 
 /// <summary>Extra facts about one of the player's own people.</summary>
 public sealed record WorkerSnapshot(
@@ -56,5 +56,5 @@ public sealed record AssignmentSnapshot(
     int? From = null,
     int? To = null,
     double? Amount = null,
-    int? Substation = null,
+    int? Repair = null,
     int? Vehicle = null);
