@@ -6,14 +6,22 @@ namespace Kvartal.Server;
 
 public sealed class JsonCommandReader : ICommandReader
 {
-    private sealed record Message(string? Type, int Speed);
+    private sealed record Message(
+        string? Type, int? Speed, int? Person, int? Route, string? Resource, int? Priority, int? Assignment);
 
     public Command? Read(ReadOnlySpan<byte> message, PlayerId player)
     {
         try
         {
-            var dto = JsonSerializer.Deserialize<Message>(message, JsonSerializerOptions.Web);
-            return dto?.Type == "setSpeed" ? new SetSpeed(player, dto.Speed) : null;
+            return JsonSerializer.Deserialize<Message>(message, JsonSerializerOptions.Web) switch
+            {
+                { Type: "setSpeed", Speed: { } speed } => new SetSpeed(player, speed),
+                { Type: "assign", Person: { } person, Route: { } route, Resource: { } resource, Priority: { } priority } =>
+                    new Assign(player, new PersonId(person), new Haul(new RouteId(route), new ResourceId(resource)), priority),
+                { Type: "unassign", Person: { } person, Assignment: { } assignment } =>
+                    new Unassign(player, new PersonId(person), new AssignmentId(assignment)),
+                _ => null,
+            };
         }
         catch (JsonException)
         {

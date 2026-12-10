@@ -14,6 +14,7 @@ export interface WorkerSnapshot {
   id: number;
   cargo: number;
   idle: string | null;
+  assignments: { id: number; route: number; resource: string; priority: number }[];
 }
 
 export interface Snapshot {
@@ -29,7 +30,10 @@ export interface ISnapshotSource {
 }
 
 // Mirrors the server's JsonCommandReader.
-export type Command = { type: 'setSpeed'; speed: number };
+export type Command =
+  | { type: 'setSpeed'; speed: number }
+  | { type: 'assign'; person: number; route: number; resource: string; priority: number }
+  | { type: 'unassign'; person: number; assignment: number };
 
 export interface ICommandSender {
   send(command: Command): void;

@@ -21,8 +21,16 @@ public sealed class SnapshotBuilder(World world) : ISnapshotBuilder
             .ToArray();
 
         var workers = world.People.Values
-            .Where(p => p.Assignments.Count > 0)
-            .Select(p => new WorkerSnapshot(p.Id.Value, p.Cargo.Amounts.Values.Sum(), p.Idle))
+            .Where(p => p.Owner is not null)
+            .Select(p => new WorkerSnapshot(
+                p.Id.Value,
+                p.Cargo.Amounts.Values.Sum(),
+                p.Idle,
+                p.Assignments
+                    .Where(a => a.Work is Haul)
+                    .Select(a => (a.Id, a.Priority, Haul: (Haul)a.Work))
+                    .Select(a => new AssignmentSnapshot(a.Id.Value, a.Haul.Route.Value, a.Haul.Resource.Value, a.Priority))
+                    .ToArray()))
             .ToArray();
 
         return new Snapshot(tick, people, sites, workers);

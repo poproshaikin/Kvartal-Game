@@ -14,7 +14,8 @@ public sealed class GameLoop(
     ISnapshotSerializer serializer,
     IClientHub clients,
     ICommandQueue commands,
-    IGameClock clock) : BackgroundService
+    IGameClock clock,
+    ICommandHandler handler) : BackgroundService
 {
     private static readonly TimeSpan Step = TimeSpan.FromMilliseconds(100);
 
@@ -43,10 +44,14 @@ public sealed class GameLoop(
 
     private void Apply(Command command)
     {
-        // Time is the server's business; commands that change the world will go to the simulation.
+        // Time is the server's business; the rest changes the world and goes to the simulation.
         if (command is SetSpeed setSpeed)
         {
             clock.SetSpeed(setSpeed.Speed);
+        }
+        else
+        {
+            handler.Handle(command);
         }
     }
 }

@@ -6,4 +6,7 @@ public sealed class World
     public Dictionary<PersonId, Person> People { get; } = new();
     public Dictionary<SiteId, Site> Sites { get; } = new();
     public Dictionary<RouteId, Route> Routes { get; } = new();
+
+    /// <summary>Ids are never reused, so an old command cannot hit a new assignment.</summary>
+    public int LastAssignmentId { get; set; }
 }

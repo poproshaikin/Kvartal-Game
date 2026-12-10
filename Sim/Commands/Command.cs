@@ -7,3 +7,7 @@ public abstract record Command(PlayerId Player);
 
 /// <param name="Speed">Simulation steps per real tick; 0 is pause.</param>
 public sealed record SetSpeed(PlayerId Player, int Speed) : Command(Player);
+
+public sealed record Assign(PlayerId Player, PersonId Person, Work Work, int Priority) : Command(Player);
+
+public sealed record Unassign(PlayerId Player, PersonId Person, AssignmentId Assignment) : Command(Player);

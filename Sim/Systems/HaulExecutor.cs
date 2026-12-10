@@ -78,6 +78,16 @@ public sealed class HaulExecutor(World world, INavigator navigator) : IWorkExecu
         }
     }
 
+    public void Cancel(Person person, Work work)
+    {
+        // A loaded hauler delivers first.
+        if (person.Current is Hauling { Stage: HaulStage.ToSource } hauling && hauling.Haul == work)
+        {
+            person.Current = null;
+            person.Path.Clear();
+        }
+    }
+
     private void Load(Person person, Hauling hauling)
     {
         var resource = hauling.Haul.Resource;

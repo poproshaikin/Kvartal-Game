@@ -19,5 +19,7 @@ public sealed record SiteSnapshot(
     IReadOnlyList<string> Produces,
     IReadOnlyDictionary<string, double> Stock);
 
-/// <summary>Extra facts about a person who has assignments.</summary>
-public sealed record WorkerSnapshot(int Id, double Cargo, IdleReason? Idle);
+/// <summary>Extra facts about one of the player's own people.</summary>
+public sealed record WorkerSnapshot(int Id, double Cargo, IdleReason? Idle, IReadOnlyList<AssignmentSnapshot> Assignments);
+
+public sealed record AssignmentSnapshot(int Id, int Route, string Resource, int Priority);

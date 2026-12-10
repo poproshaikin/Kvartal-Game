@@ -2,6 +2,7 @@ using System.Numerics;
 using Kvartal.Sandbox;
 using Kvartal.Server;
 using Kvartal.Sim;
+using Kvartal.Sim.Commands;
 using Kvartal.Sim.Model;
 using Kvartal.Sim.PathFinding;
 using Kvartal.Sim.Snapshots;
@@ -31,20 +32,23 @@ new WaterDemo(world, graph).Build(Point("Pump"), Point("Headquarters"), sandbox.
 new CrowdSpawner(world, graph, random).Spawn(sandbox.GetValue<int>("People"), area);
 var wander = new WanderSystem(world, graph, new AStarPathFindingAlgorithm(graph, connectivity), area, random);
 
+IWorkExecutor[] executors =
+    [new HaulExecutor(world, new StreetNavigator(graph, new AStarPathFindingAlgorithm(graph, connectivity)))];
 var commands = new CommandQueue();
 var clients = new WebSocketClientHub(new JsonCommandReader(), commands);
 builder.Services.AddHostedService(_ => new GameLoop(
     wander,
     new ThirstSystem(world),
     new Simulation(
-        new WorkSystem(world, [new HaulExecutor(world, new StreetNavigator(graph, new AStarPathFindingAlgorithm(graph, connectivity)))]),
+        new WorkSystem(world, executors),
         new MovementSystem(world),
         new ProductionSystem(world)),
     new SnapshotBuilder(world),
     new JsonSnapshotSerializer(),
     clients,
     commands,
-    new GameClock()));
+    new GameClock(),
+    new AssignmentCommandHandler(world, executors)));
 
 var app = builder.Build();
 app.UseWebSockets();

@@ -15,6 +15,9 @@ public interface IWorkExecutor
     /// <returns>Null if started, otherwise why not.</returns>
     IdleReason? TryStart(Person person, Work work);
 
+    /// <summary>The work was taken away: drop it, unless something is already being carried.</summary>
+    void Cancel(Person person, Work work);
+
     /// <summary>Advances the current activity.</summary>
     void Step(Person person);
 }
