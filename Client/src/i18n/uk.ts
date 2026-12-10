@@ -16,7 +16,8 @@ export const uk = {
   nearest: 'звідки знайдеться',
   haul: (resource: string, from: string, to: string) => `носити: ${resource}, ${from} → ${to}`,
   deliver: (resource: string, amount: number, to: string) => `віднести: ${resource} ${amount}, → ${to}`,
-  lasts: (resource: string, days: string) => `${resource}: на ${days} доби`,
+  take: (resource: string, amount: number, from: string, to: string) => `віднести: ${resource} ${amount}, ${from} → ${to}`,
+  lasts:(resource: string, days: string) => `${resource}: на ${days} доби`,
   idle: {
     NoAssignments: 'без справи',
     NoTarget: 'нема куди складати',

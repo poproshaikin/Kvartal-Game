@@ -102,7 +102,9 @@ export class PersonPanel implements IView {
     const resource = uk.resources[a.resource] ?? a.resource;
     const route = snapshot.routes.find((r) => r.id === a.route);
     if (route) return uk.haul(resource, siteName(snapshot, route.from), siteName(snapshot, route.to));
-    return uk.deliver(resource, Math.ceil(a.amount ?? 0), siteName(snapshot, a.to));
+    const amount = Math.ceil(a.amount ?? 0);
+    if (a.from !== null) return uk.take(resource, amount, siteName(snapshot, a.from), siteName(snapshot, a.to));
+    return uk.deliver(resource, amount, siteName(snapshot, a.to));
   }
 
   /** What can be ordered: hauling along every route, and one delivery to its destination. */
@@ -119,6 +121,19 @@ export class PersonPanel implements IView {
         offers.push({
           text: uk.deliver(name, ONE_OFF_AMOUNT, siteName(snapshot, route.to)),
           command: { type: 'deliver', person, to: route.to, resource, amount: ONE_OFF_AMOUNT, priority: 1 },
+        });
+      }
+    }
+    // Taking from a community, to the headquarters.
+    const home = snapshot.sites.find((s) => s.headquarters);
+    for (const community of snapshot.communities) {
+      const point = snapshot.sites.find((s) => s.id === community.supplyPoint);
+      if (!home || !point) continue;
+      // By capacity, so the buttons do not come and go with the stock.
+      for (const resource of Object.keys(point.capacity)) {
+        offers.push({
+          text: uk.take(uk.resources[resource] ?? resource, ONE_OFF_AMOUNT, nameOf(point), nameOf(home)),
+          command: { type: 'deliver', person, from: point.id, to: home.id, resource, amount: ONE_OFF_AMOUNT, priority: 1 },
         });
       }
     }
