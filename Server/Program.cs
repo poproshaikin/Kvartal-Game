@@ -32,7 +32,14 @@ new WaterDemo(world, graph).Build(Point("Pump"), Point("Headquarters"), sandbox.
 new CrowdSpawner(world, graph, random).Spawn(sandbox.GetValue<int>("People"), area);
 var wander = new WanderSystem(world, graph, new AStarPathFindingAlgorithm(graph, connectivity), area, random);
 
-var navigator = new StreetNavigator(graph, new AStarPathFindingAlgorithm(graph, connectivity));
+var locator = new StreetLocator(graph);
+var navigator = new StreetNavigator(graph, locator, new AStarPathFindingAlgorithm(graph, connectivity));
+
+// A headquarters supplies what is within ten minutes' walk.
+const float walkingSpeed = 1.4f;
+const float supplyWalkSeconds = 10 * 60;
+var areas = new JsonAreaPublisher(world, new SupplyAreaBuilder(
+    world, graph, new DijkstraReachCalculator(graph, locator, walkingSpeed), supplyWalkSeconds, walkingSpeed));
 IWorkExecutor[] executors = [new HaulExecutor(world, navigator), new DeliverExecutor(world, navigator)];
 var commands = new CommandQueue();
 var clients = new WebSocketClientHub(new JsonCommandReader(), commands);
@@ -51,12 +58,15 @@ builder.Services.AddHostedService(_ => new GameLoop(
     commands,
     new GameClock(),
     new AssignmentCommandHandler(world, executors),
-    new SpeedMeter()));
+    new SpeedMeter(),
+    areas));
 
 var app = builder.Build();
 app.UseWebSockets();
 
 app.MapGet("/map", () => Results.File(mapPath, "application/json"));
+
+app.MapGet("/areas", () => Results.Bytes(areas.Json, "application/json"));
 
 app.Map("/ws", async (HttpContext context) =>
 {

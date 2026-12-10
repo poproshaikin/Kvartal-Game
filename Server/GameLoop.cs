@@ -16,7 +16,8 @@ public sealed class GameLoop(
     ICommandQueue commands,
     IGameClock clock,
     ICommandHandler handler,
-    ISpeedMeter meter) : BackgroundService
+    ISpeedMeter meter,
+    IAreaPublisher areas) : BackgroundService
 {
     private static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(100);
 
@@ -40,7 +41,8 @@ public sealed class GameLoop(
 
             var simulated = Advance(clock.Speed);
             var actual = meter.Measure(simulated, clock.Speed);
-            clients.Broadcast(serializer.Serialize(snapshots.Build(tick), clock.Speed, actual));
+            areas.Refresh();
+            clients.Broadcast(serializer.Serialize(snapshots.Build(tick), clock.Speed, actual, areas.Version));
         }
     }
 

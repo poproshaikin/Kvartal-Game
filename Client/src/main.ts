@@ -9,6 +9,7 @@ import { PeopleView } from './view/peopleView';
 import { PersonPanel } from './view/personPanel';
 import { SitesView } from './view/sitesView';
 import { SpeedControls } from './view/speedControls';
+import { SupplyAreaView } from './view/supplyAreaView';
 import type { IView } from './view/view';
 import { WorkerList } from './view/workerList';
 
@@ -47,7 +48,7 @@ source.subscribe((snapshot) => {
 
 const people = new PeopleView(app.renderer, source);
 const panel = new PersonPanel(document.getElementById('person')!, people, camera, source, source);
-const views: IView[] = [...createMapLayers(map), people, new SitesView(source), panel];
+const views: IView[] = [...createMapLayers(map), new SupplyAreaView(source), people, new SitesView(source), panel];
 new WorkerList(document.getElementById('workers')!, source);
 new SpeedControls(document.getElementById('speed')!, source, source);
 const world = new Container();

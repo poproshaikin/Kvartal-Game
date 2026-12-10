@@ -12,12 +12,13 @@ public sealed class JsonSnapshotSerializer : ISnapshotSerializer
         Converters = { new JsonStringEnumConverter() },
     };
 
-    public byte[] Serialize(Snapshot snapshot, int speed, double actualSpeed) =>
+    public byte[] Serialize(Snapshot snapshot, int speed, double actualSpeed, int areaVersion) =>
         JsonSerializer.SerializeToUtf8Bytes(new
         {
             snapshot.Tick,
             Speed = speed,
             ActualSpeed = Math.Round(actualSpeed, 1),
+            AreaVersion = areaVersion,
             // Decimeters are enough for drawing.
             People = snapshot.People.Select(p => new object[] { p.Id, MathF.Round(p.X, 1), MathF.Round(p.Y, 1) }),
             snapshot.Sites,
