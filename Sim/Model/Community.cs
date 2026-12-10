@@ -9,6 +9,6 @@ public sealed class Community
     public required int QuarterId { get; init; }
     public int Residents { get; set; }
 
-    /// <summary>The site in their yard they take supplies from.</summary>
-    public required SiteId Yard { get; init; }
+    /// <summary>The site the residents take supplies from.</summary>
+    public required SiteId SupplyPoint { get; init; }
 }

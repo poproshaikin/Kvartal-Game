@@ -45,17 +45,17 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
             .Where(q => q.Residents >= 200 && Vector2.Distance(q.Position, home.Position) >= 150)
             .MinBy(q => Vector2.DistanceSquared(q.Position, home.Position))!;
 
-        var yard = new Site { Id = new SiteId(3), Position = OnStreet(quarter.Position) };
-        yard.Targets[Water] = new StockTarget { Low = 500, Enough = 1000 };
-        yard.Stock.Capacity[Water] = 1000;
-        world.Sites.Add(yard.Id, yard);
+        var point = new Site { Id = new SiteId(3), Position = OnStreet(quarter.Position) };
+        point.Targets[Water] = new StockTarget { Low = 500, Enough = 1000 };
+        point.Stock.Capacity[Water] = 1000;
+        world.Sites.Add(point.Id, point);
 
-        var route = new Route { Id = new RouteId(2), From = source.Id, To = yard.Id };
+        var route = new Route { Id = new RouteId(2), From = source.Id, To = point.Id };
         world.Routes.Add(route.Id, route);
 
         var community = new Community
         {
-            Id = new CommunityId(1), QuarterId = quarter.Id, Residents = quarter.Residents, Yard = yard.Id,
+            Id = new CommunityId(1), QuarterId = quarter.Id, Residents = quarter.Residents, SupplyPoint = point.Id,
         };
         world.Communities.Add(community.Id, community);
     }

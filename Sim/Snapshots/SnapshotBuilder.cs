@@ -21,7 +21,7 @@ public sealed class SnapshotBuilder(World world, IConsumptionSystem consumption)
                 s.Stock.Amounts.ToDictionary(a => a.Key.Value, a => a.Value),
                 s.Stock.Capacity.ToDictionary(c => c.Key.Value, c => c.Value),
                 consumption.DaysLeft(s).ToDictionary(d => d.Key.Value, d => d.Value),
-                world.Communities.Values.FirstOrDefault(c => c.Yard == s.Id)?.Residents))
+                world.Communities.Values.FirstOrDefault(c => c.SupplyPoint == s.Id)?.Residents))
             .ToArray();
 
         var routes = world.Routes.Values

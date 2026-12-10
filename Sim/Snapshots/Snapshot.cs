@@ -23,7 +23,7 @@ public sealed record SiteSnapshot(
     IReadOnlyDictionary<string, double> Stock,
     IReadOnlyDictionary<string, double> Capacity,
     IReadOnlyDictionary<string, double> DaysLeft,
-    // Set for the yard of a community.
+    // Set for the supply point of a community.
     int? Residents);
 
 /// <summary>Extra facts about one of the player's own people.</summary>

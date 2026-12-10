@@ -4,7 +4,7 @@ export const uk = {
   supplyArea: 'Досяг штабів (R)',
   headquarters: 'Штаб',
   pump: 'Колонка',
-  yard: 'Двір',
+  supplyPoint: 'Двір',
   residents: (count: number) => `мешканців: ${count}`,
   site: 'Пункт',
   resources: { water: 'вода' } as Record<string, string>,
