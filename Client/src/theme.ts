@@ -65,6 +65,13 @@ export const theme = {
     label: { fontFamily: 'system-ui', fontSize: 13, fill: 0xffffff, stroke: { color: 0x000000, width: 3 }, align: 'center' },
   } as const,
 
+  quarters: {
+    outline: { color: 0x5a2d82, width: 4, alpha: 0.8 },
+    label: { fontFamily: 'system-ui', fontSize: 12, fill: 0xffffff, stroke: { color: 0x5a2d82, width: 3 } },
+    minScale: 0.1,
+    labelMinScale: 0.35,
+  } as const,
+
   // Streets a headquarters supplies; width in meters.
   supplyArea: { color: 0xffa726, width: 3, alpha: 0.65 },
 

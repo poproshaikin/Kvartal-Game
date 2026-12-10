@@ -19,8 +19,17 @@ export interface Building {
   holes?: Point[][];
 }
 
+export interface Quarter {
+  /** A point inside the quarter. */
+  x: number;
+  y: number;
+  pop: number;
+  outer: Point[];
+}
+
 export interface MapData {
   attribution: string;
+  quarters: Quarter[];
   areas: Area[];
   roads: Road[];
   buildings: Building[];
