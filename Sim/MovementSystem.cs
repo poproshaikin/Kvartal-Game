@@ -3,7 +3,7 @@ using System.Numerics;
 namespace Kvartal.Sim;
 
 /// <summary>Moves people along their paths. Does not decide where to go.</summary>
-public sealed class MovementSystem(World world)
+public sealed class MovementSystem(World world) : IMovementSystem
 {
     public void Step(float dt)
     {

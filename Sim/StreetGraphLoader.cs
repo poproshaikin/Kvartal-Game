@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace Kvartal.Sim;
 
 /// <summary>Builds the street graph from the roads of a map.json (see maps/FORMAT.md).</summary>
-public sealed class StreetGraphLoader
+public sealed class StreetGraphLoader : IStreetGraphLoader
 {
     private sealed record MapDto(RoadDto[] Roads);
 
@@ -15,9 +15,9 @@ public sealed class StreetGraphLoader
         RespectRequiredConstructorParameters = true,
     };
 
-    public StreetGraph Load(Stream mapJson)
+    public StreetGraph Load(Stream map)
     {
-        var map = JsonSerializer.Deserialize<MapDto>(mapJson, JsonOptions)
+        var dto = JsonSerializer.Deserialize<MapDto>(map, JsonOptions)
                   ?? throw new InvalidDataException("Map is empty.");
 
         // Roads that cross share a point with identical coordinates, which becomes one node.
@@ -39,7 +39,7 @@ public sealed class StreetGraphLoader
             return index;
         }
 
-        foreach (var road in map.Roads)
+        foreach (var road in dto.Roads)
         {
             for (var i = 1; i < road.Line.Length; i++)
             {
