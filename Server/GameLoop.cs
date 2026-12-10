@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Kvartal.Sandbox;
 using Kvartal.Sim;
 using Kvartal.Sim.Commands;
@@ -15,14 +16,22 @@ public sealed class GameLoop(
     IClientHub clients,
     ICommandQueue commands,
     IGameClock clock,
-    ICommandHandler handler) : BackgroundService
+    ICommandHandler handler,
+    ISpeedMeter meter) : BackgroundService
 {
-    private static readonly TimeSpan Step = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(100);
+
+    // Simulation may take this much of a tick; the rest is for the snapshot.
+    private static readonly TimeSpan Budget = TimeSpan.FromMilliseconds(80);
+
+    // Fine steps at watching speeds, coarse ones when fast-forwarding.
+    private const int FineUpToSpeed = 10;
+    private const float FineStep = 0.1f;
+    private const float CoarseStep = 1f;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(Step);
-        var dt = (float)Step.TotalSeconds;
+        using var timer = new PeriodicTimer(Tick);
         for (long tick = 1; await timer.WaitForNextTickAsync(stoppingToken); tick++)
         {
             while (commands.TryPop(out var command))
@@ -30,16 +39,30 @@ public sealed class GameLoop(
                 Apply(command);
             }
 
-            // Faster time means more steps of the same size, not longer ones.
-            for (var i = 0; i < clock.Speed; i++)
-            {
-                wander.Step();
-                simulation.Step(dt);
-                thirst.Step(dt);
-            }
-
-            clients.Broadcast(serializer.Serialize(snapshots.Build(tick), clock.Speed));
+            var simulated = Advance(clock.Speed);
+            var actual = meter.Measure(simulated, clock.Speed);
+            clients.Broadcast(serializer.Serialize(snapshots.Build(tick), clock.Speed, actual));
         }
+    }
+
+    /// <returns>Game seconds simulated, less than asked if the machine cannot keep up.</returns>
+    private double Advance(int speed)
+    {
+        var dt = speed <= FineUpToSpeed ? FineStep : CoarseStep;
+        var steps = (int)Math.Round(speed * Tick.TotalSeconds / dt);
+        var start = Stopwatch.GetTimestamp();
+        var done = 0;
+
+        // What does not fit is dropped, not owed: a debt would only grow.
+        while (done < steps && Stopwatch.GetElapsedTime(start) < Budget)
+        {
+            wander.Step();
+            simulation.Step(dt);
+            thirst.Step(dt);
+            done++;
+        }
+
+        return done * (double)dt;
     }
 
     private void Apply(Command command)

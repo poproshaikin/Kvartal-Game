@@ -48,7 +48,8 @@ builder.Services.AddHostedService(_ => new GameLoop(
     clients,
     commands,
     new GameClock(),
-    new AssignmentCommandHandler(world, executors)));
+    new AssignmentCommandHandler(world, executors),
+    new SpeedMeter()));
 
 var app = builder.Build();
 app.UseWebSockets();

@@ -20,6 +20,7 @@ export interface WorkerSnapshot {
 export interface Snapshot {
   tick: number;
   speed: number;
+  actualSpeed: number;
   people: PersonSnapshot[];
   sites: SiteSnapshot[];
   routes: { id: number; from: number; to: number }[];
