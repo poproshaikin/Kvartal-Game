@@ -4,6 +4,7 @@ import type { Command, ICommandSender, ISnapshotSource, SiteSnapshot, Snapshot, 
 import { theme } from '../theme';
 import type { Camera } from './camera';
 import type { PeopleView } from './peopleView';
+import { nameOf } from './siteName';
 import type { IView, Viewport } from './view';
 
 const CLICK_RADIUS_PIXELS = 12;
@@ -104,7 +105,7 @@ export class PersonPanel implements IView {
     return uk.deliver(resource, Math.ceil(a.amount ?? 0), siteName(snapshot, a.to));
   }
 
-  /** What can be ordered: hauling along every route, and one delivery to each headquarters. */
+  /** What can be ordered: hauling along every route, and one delivery to its destination. */
   private offers(snapshot: Snapshot, person: number): { text: string; command: Command }[] {
     const offers: { text: string; command: Command }[] = [];
     for (const route of snapshot.routes) {
@@ -115,12 +116,10 @@ export class PersonPanel implements IView {
           text: uk.haul(name, siteName(snapshot, route.from), siteName(snapshot, route.to)),
           command: { type: 'assign', person, route: route.id, resource, priority: 1 },
         });
-        for (const home of snapshot.sites.filter((s) => s.headquarters)) {
-          offers.push({
-            text: uk.deliver(name, ONE_OFF_AMOUNT, siteName(snapshot, home.id)),
-            command: { type: 'deliver', person, to: home.id, resource, amount: ONE_OFF_AMOUNT, priority: 1 },
-          });
-        }
+        offers.push({
+          text: uk.deliver(name, ONE_OFF_AMOUNT, siteName(snapshot, route.to)),
+          command: { type: 'deliver', person, to: route.to, resource, amount: ONE_OFF_AMOUNT, priority: 1 },
+        });
       }
     }
     return offers;
@@ -144,6 +143,5 @@ function line(text: string) {
 
 export function siteName(snapshot: Snapshot, id: number | null) {
   const site: SiteSnapshot | undefined = snapshot.sites.find((s) => s.id === id);
-  if (!site) return uk.nearest;
-  return site.headquarters ? uk.headquarters : site.produces.includes('water') ? uk.pump : uk.site;
+  return site ? nameOf(site) : uk.nearest;
 }

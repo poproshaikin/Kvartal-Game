@@ -10,6 +10,7 @@ export interface SiteSnapshot {
   stock: Record<string, number>;
   capacity: Record<string, number>;
   daysLeft: Record<string, number>;
+  residents: number | null;
 }
 
 export interface WorkerSnapshot {

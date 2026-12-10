@@ -2,7 +2,7 @@ using Kvartal.Sim.Model;
 
 namespace Kvartal.Sim.Systems;
 
-/// <summary>People with an owner live off the owner's headquarters.</summary>
+/// <summary>People with an owner live off the owner's headquarters, communities off their yards.</summary>
 public sealed class ConsumptionSystem(World world, IReadOnlyList<ResourceAmount> perPersonPerDay) : IConsumptionSystem
 {
     private const double SecondsPerDay = 24 * 60 * 60;
@@ -34,15 +34,18 @@ public sealed class ConsumptionSystem(World world, IReadOnlyList<ResourceAmount>
             : perPersonPerDay.ToDictionary(r => r.Resource, r => site.Stock.Get(r.Resource) / (r.Amount * people));
     }
 
-    // With several headquarters the first one feeds everybody, until supply goes by distance.
+    /// <summary>How many live off this site.</summary>
     private int Supplied(Site site)
     {
+        var residents = world.Communities.Values.Where(c => c.Yard == site.Id).Sum(c => c.Residents);
+
+        // With several headquarters the first one feeds everybody, until supply goes by distance.
         if (!site.IsHeadquarters || site.Owner is not { } owner
             || world.Sites.Values.First(s => s.IsHeadquarters && s.Owner == owner) != site)
         {
-            return 0;
+            return residents;
         }
 
-        return world.People.Values.Count(p => p.Owner == owner);
+        return residents + world.People.Values.Count(p => p.Owner == owner);
     }
 }

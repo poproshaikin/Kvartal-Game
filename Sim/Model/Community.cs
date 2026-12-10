@@ -1,0 +1,14 @@
+namespace Kvartal.Sim.Model;
+
+public readonly record struct CommunityId(int Value);
+
+/// <summary>The people living in one quarter of the map. Residents are a number, not individual people.</summary>
+public sealed class Community
+{
+    public required CommunityId Id { get; init; }
+    public required int QuarterId { get; init; }
+    public int Residents { get; set; }
+
+    /// <summary>The site in their yard they take supplies from.</summary>
+    public required SiteId Yard { get; init; }
+}

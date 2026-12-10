@@ -5,6 +5,7 @@ using Kvartal.Sim;
 using Kvartal.Sim.Commands;
 using Kvartal.Sim.Model;
 using Kvartal.Sim.PathFinding;
+using Kvartal.Sim.Quarters;
 using Kvartal.Sim.Snapshots;
 using Kvartal.Sim.Streets;
 using Kvartal.Sim.Systems;
@@ -19,6 +20,12 @@ using (var map = File.OpenRead(mapPath))
     graph = new StreetGraphLoader().Load(map);
 }
 
+IReadOnlyList<Quarter> quarters;
+using (var map = File.OpenRead(mapPath))
+{
+    quarters = new QuarterLoader().Load(map);
+}
+
 var world = new World();
 var connectivity = new StreetConnectivity(graph);
 var random = new Random();
@@ -28,7 +35,7 @@ var sandbox = config.GetSection("Sandbox");
 var center = new Vector2(sandbox.GetValue<float>("X"), sandbox.GetValue<float>("Y"));
 var area = new AreaPicker(graph, connectivity).Pick(center, sandbox.GetValue<float>("Radius"));
 Vector2 Point(string key) => new(sandbox.GetValue<float>($"{key}:X"), sandbox.GetValue<float>($"{key}:Y"));
-new WaterDemo(world, graph).Build(Point("Pump"), Point("Headquarters"), sandbox.GetValue<int>("Haulers"));
+new WaterDemo(world, graph).Build(Point("Pump"), Point("Headquarters"), sandbox.GetValue<int>("Haulers"), quarters);
 new CrowdSpawner(world, graph, random).Spawn(sandbox.GetValue<int>("People"), area);
 var wander = new WanderSystem(world, graph, new AStarPathFindingAlgorithm(graph, connectivity), area, random);
 

@@ -22,7 +22,9 @@ public sealed record SiteSnapshot(
     IReadOnlyList<string> Produces,
     IReadOnlyDictionary<string, double> Stock,
     IReadOnlyDictionary<string, double> Capacity,
-    IReadOnlyDictionary<string, double> DaysLeft);
+    IReadOnlyDictionary<string, double> DaysLeft,
+    // Set for the yard of a community.
+    int? Residents);
 
 /// <summary>Extra facts about one of the player's own people.</summary>
 public sealed record WorkerSnapshot(int Id, double Cargo, IdleReason? Idle, IReadOnlyList<AssignmentSnapshot> Assignments);

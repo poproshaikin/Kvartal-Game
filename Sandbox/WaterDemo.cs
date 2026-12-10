@@ -1,5 +1,6 @@
 using System.Numerics;
 using Kvartal.Sim.Model;
+using Kvartal.Sim.Quarters;
 using Kvartal.Sim.Streets;
 
 namespace Kvartal.Sandbox;
@@ -9,7 +10,7 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
 {
     public static readonly ResourceId Water = new("water");
 
-    public void Build(Vector2 pump, Vector2 headquarters, int haulers)
+    public void Build(Vector2 pump, Vector2 headquarters, int haulers, IReadOnlyList<Quarter> quarters)
     {
         var source = new Site
         {
@@ -26,6 +27,7 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
 
         var route = new Route { Id = new RouteId(1), From = source.Id, To = home.Id };
         world.Routes.Add(route.Id, route);
+        AddNeighbours(source, home, quarters);
 
         for (var i = 0; i < haulers; i++)
         {
@@ -33,6 +35,29 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
             person.Assignments.Add(new Assignment(new AssignmentId(++world.LastAssignmentId), new Haul(route.Id, Water), 1));
             world.People.Add(person.Id, person);
         }
+    }
+
+    /// <summary>One community next door. Nobody carries to it until ordered to.</summary>
+    private void AddNeighbours(Site source, Site home, IReadOnlyList<Quarter> quarters)
+    {
+        // Far enough that it is not the yard of the headquarters itself.
+        var quarter = quarters
+            .Where(q => q.Residents >= 200 && Vector2.Distance(q.Position, home.Position) >= 150)
+            .MinBy(q => Vector2.DistanceSquared(q.Position, home.Position))!;
+
+        var yard = new Site { Id = new SiteId(3), Position = OnStreet(quarter.Position) };
+        yard.Targets[Water] = new StockTarget { Low = 500, Enough = 1000 };
+        yard.Stock.Capacity[Water] = 1000;
+        world.Sites.Add(yard.Id, yard);
+
+        var route = new Route { Id = new RouteId(2), From = source.Id, To = yard.Id };
+        world.Routes.Add(route.Id, route);
+
+        var community = new Community
+        {
+            Id = new CommunityId(1), QuarterId = quarter.Id, Residents = quarter.Residents, Yard = yard.Id,
+        };
+        world.Communities.Add(community.Id, community);
     }
 
     private Vector2 OnStreet(Vector2 point) =>
