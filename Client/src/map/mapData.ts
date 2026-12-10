@@ -36,7 +36,8 @@ export interface MapData {
 }
 
 export async function loadMap(url: string): Promise<MapData> {
-  const response = await fetch(url);
+  // Always ask the server: otherwise the browser keeps showing an old map after it was rebuilt.
+  const response = await fetch(url, { cache: 'no-cache' });
   if (!response.ok) throw new Error(`Map request failed: ${response.status}`);
   return response.json();
 }
