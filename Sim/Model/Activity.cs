@@ -11,8 +11,17 @@ public sealed record Delivering(AssignmentId Assignment, SiteId From, SiteId To,
 
 public sealed record Fetching(AssignmentId Assignment, VehicleId Vehicle) : Activity;
 
-/// <summary>Walking to the broken site, then working on it.</summary>
-public sealed record Repairing(AssignmentId Assignment, SiteId Site) : Activity;
+/// <param name="From">Where the materials are taken, on the way to them.</param>
+public sealed record Repairing(AssignmentId Assignment, SiteId Site, SiteId? From, RepairStage Stage) : Activity;
+
+public enum RepairStage
+{
+    ToSource,
+    ToSite,
+
+    /// <summary>Walking to the site, then working on it.</summary>
+    Working,
+}
 
 public enum HaulStage
 {

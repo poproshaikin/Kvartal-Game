@@ -10,10 +10,14 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
 {
     public static readonly ResourceId Water = new("water");
 
+    public static readonly ResourceId Materials = new("materials");
+
     public void Build(Vector2 pump, Vector2 headquarters, int haulers, IReadOnlyList<Quarter> quarters)
     {
         // A liter of water takes a liter and weighs a kilogram.
         world.Resources[Water] = new ResourceKind(Water, 1, 1);
+        // Counted in kilograms; bulky, a kilogram takes two liters.
+        world.Resources[Materials] = new ResourceKind(Materials, 2, 1);
 
         var source = new Site
         {
@@ -35,6 +39,11 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
         var route = new Route { Id = new RouteId(1), From = source.Id, To = home.Id };
         world.Routes.Add(route.Id, route);
         AddNeighbours(source, home, quarters);
+
+        // A garage with materials lying ready.
+        var garage = new Site { Id = new SiteId(4), Kind = "garage", Position = OnStreet(home.Position + new Vector2(-70, 80)) };
+        garage.Stock.Add(new ResourceAmount(Materials, 200));
+        world.Sites.Add(garage.Id, garage);
 
         // One cart by the headquarters, a few steps aside so both can be seen.
         var cart = new Vehicle

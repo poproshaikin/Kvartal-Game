@@ -28,11 +28,12 @@ using (var map = File.OpenRead(mapPath))
 }
 
 var world = new World();
-// Twenty minutes of one person's work to repair a substation.
+// Repairing a substation: forty kilograms of materials and twenty minutes of one person's work.
+var repairNeeds = new ResourceAmount(WaterDemo.Materials, 40);
 const double repairSeconds = 20 * 60;
 using (var map = File.OpenRead(mapPath))
 {
-    foreach (var substation in new PowerGridLoader().Load(map, quarters, repairSeconds))
+    foreach (var substation in new PowerGridLoader().Load(map, quarters, repairNeeds, repairSeconds))
     {
         world.Sites.Add(substation.Id, substation);
     }
@@ -66,7 +67,7 @@ IWorkExecutor[] executors =
 [
     new HaulExecutor(world, navigator, influence, loads),
     new DeliverExecutor(world, navigator, influence, loads),
-    new RepairExecutor(world, navigator),
+    new RepairExecutor(world, navigator, influence, loads),
     new TakeVehicleExecutor(world, navigator),
 ];
 var commands = new CommandQueue();

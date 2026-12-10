@@ -47,7 +47,13 @@ export class PowerView implements IView {
 
   private show(snapshot: Snapshot) {
     const touched = snapshot.sites.filter((s) => s.kind === 'substation');
-    const state = touched.map((s) => [s.id - FIRST_SITE_ID, Math.floor((s.repair ?? 1) * 100)]);
+    // Substation index, percent repaired, and what to say while it is not.
+    const state = touched.map((s): [number, number, string] => {
+      const percent = Math.floor((s.repair ?? 1) * 100);
+      const brought = Math.floor(Object.values(s.stock)[0] ?? 0);
+      const text = percent > 0 ? `${percent}%` : uk.brought(brought, s.needs ?? 0);
+      return [s.id - FIRST_SITE_ID, percent, text];
+    });
     const key = JSON.stringify(state);
     if (key === this.drawn) return;
     this.drawn = key;
@@ -56,8 +62,8 @@ export class PowerView implements IView {
     this.drawMarkers();
 
     this.labels.removeChildren().forEach((label) => label.destroy());
-    for (const [id, percent] of state.filter(([, percent]) => percent < 100)) {
-      const label = new Text({ text: `${percent}%`, style: theme.sites.label });
+    for (const [id, , text] of state.filter(([, percent]) => percent < 100)) {
+      const label = new Text({ text, style: theme.sites.label });
       label.anchor.set(0.5, 1);
       label.position.set(this.substations[id].x, this.substations[id].y - theme.power.size);
       this.labels.addChild(label);

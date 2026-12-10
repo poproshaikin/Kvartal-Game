@@ -2,6 +2,9 @@ namespace Kvartal.Sim.Model;
 
 public sealed class RepairJob
 {
+    /// <summary>What has to be brought to the site before work can start.</summary>
+    public required ResourceAmount Needs { get; init; }
+
     /// <summary>Seconds of one person's work it takes.</summary>
     public required double Seconds { get; init; }
 

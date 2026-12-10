@@ -8,4 +8,5 @@ public enum IdleReason
     SourceEmpty,
     NoPath,
     NoRoom,
+    NoMaterials,
 }
