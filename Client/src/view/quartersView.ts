@@ -1,4 +1,5 @@
 import { Container, Text } from 'pixi.js';
+import { uk } from '../i18n/uk';
 import type { Quarter } from '../map/mapData';
 import { TileLayer } from '../map/tileLayer';
 import { theme } from '../theme';
@@ -15,7 +16,7 @@ export class QuartersView implements IView {
   private readonly texts = new Map<Quarter, Text>();
   private readonly inhabited: Quarter[];
 
-  constructor(quarters: Quarter[]) {
+  constructor(quarters: Quarter[], controls: HTMLElement) {
     this.outlines = new TileLayer<Quarter>({
       items: quarters,
       points: (q) => q.outer,
@@ -30,8 +31,21 @@ export class QuartersView implements IView {
     });
     this.inhabited = quarters.filter((q) => q.pop > 0);
     this.container.addChild(this.outlines.container, this.labels);
+    const button = document.createElement('button');
+    button.textContent = uk.population;
+    button.className = 'active';
+    controls.appendChild(button);
+    const toggle = () => {
+      this.container.visible = !this.container.visible;
+      button.classList.toggle('active', this.container.visible);
+    };
+    button.addEventListener('click', () => {
+      toggle();
+      // Otherwise the space key would press the button again instead of pausing.
+      button.blur();
+    });
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'KeyK') this.container.visible = !this.container.visible;
+      if (e.code === 'KeyK') toggle();
     });
   }
 
