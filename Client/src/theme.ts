@@ -67,6 +67,8 @@ export const theme = {
 
   quarters: {
     outline: { color: 0x5a2d82, width: 4, alpha: 0.8 },
+    // Shade grows with residents and is full at this many.
+    fill: { color: 0xd6336c, maxAlpha: 0.55, fullAt: 1000 },
     label: { fontFamily: 'system-ui', fontSize: 12, fill: 0xffffff, stroke: { color: 0x5a2d82, width: 3 } },
     minScale: 0.1,
     labelMinScale: 0.35,

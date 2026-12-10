@@ -7,7 +7,7 @@ import type { IView, Viewport } from './view';
 // Creating a text is costly, so only a few appear per frame.
 const NEW_LABELS_PER_FRAME = 10;
 
-/** Quarter outlines with the number of residents. The K key hides them. */
+/** Quarter outlines, shaded by the number of residents, with the number itself. The K key hides them. */
 export class QuartersView implements IView {
   readonly container = new Container();
   private readonly outlines: TileLayer<Quarter>;
@@ -19,7 +19,12 @@ export class QuartersView implements IView {
     this.outlines = new TileLayer<Quarter>({
       items: quarters,
       points: (q) => q.outer,
-      draw: (g, items) => items.forEach((q) => g.poly(q.outer.flat()).stroke(theme.quarters.outline)),
+      draw: (g, items) =>
+        items.forEach((q) => {
+          const { color, maxAlpha, fullAt } = theme.quarters.fill;
+          const alpha = maxAlpha * Math.min(1, q.pop / fullAt);
+          g.poly(q.outer.flat()).fill({ color, alpha }).stroke(theme.quarters.outline);
+        }),
       tileSize: 2000,
       minScale: theme.quarters.minScale,
     });
