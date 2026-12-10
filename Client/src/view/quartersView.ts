@@ -3,6 +3,7 @@ import { uk } from '../i18n/uk';
 import type { Quarter } from '../map/mapData';
 import { TileLayer } from '../map/tileLayer';
 import { theme } from '../theme';
+import { LayerToggle } from './layerToggle';
 import type { IView, Viewport } from './view';
 
 // Creating a text is costly, so only a few appear per frame.
@@ -31,22 +32,7 @@ export class QuartersView implements IView {
     });
     this.inhabited = quarters.filter((q) => q.pop > 0);
     this.container.addChild(this.outlines.container, this.labels);
-    const button = document.createElement('button');
-    button.textContent = uk.population;
-    button.className = 'active';
-    controls.appendChild(button);
-    const toggle = () => {
-      this.container.visible = !this.container.visible;
-      button.classList.toggle('active', this.container.visible);
-    };
-    button.addEventListener('click', () => {
-      toggle();
-      // Otherwise the space key would press the button again instead of pausing.
-      button.blur();
-    });
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'KeyK') toggle();
-    });
+    new LayerToggle(this.container, controls, uk.population, 'KeyK');
   }
 
   update(view: Viewport) {

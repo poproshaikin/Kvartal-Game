@@ -1,6 +1,7 @@
 // Texts live on the client; the simulation only sends identifiers.
 export const uk = {
   population: 'Населення (K)',
+  supplyArea: 'Досяг штабів (R)',
   headquarters: 'Штаб',
   pump: 'Колонка',
   site: 'Пункт',

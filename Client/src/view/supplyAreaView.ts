@@ -1,6 +1,8 @@
 import { Container, Graphics } from 'pixi.js';
+import { uk } from '../i18n/uk';
 import type { ISnapshotSource } from '../net/snapshot';
 import { theme } from '../theme';
+import { LayerToggle } from './layerToggle';
 import type { IView } from './view';
 
 // Mirrors the server's SupplyArea: segments are x1, y1, x2, y2 repeated.
@@ -15,7 +17,8 @@ export class SupplyAreaView implements IView {
   private readonly graphics = new Graphics();
   private version = 0;
 
-  constructor(source: ISnapshotSource) {
+  constructor(source: ISnapshotSource, controls: HTMLElement) {
+    new LayerToggle(this.container, controls, uk.supplyArea, 'KeyR');
     this.container.addChild(this.graphics);
     this.container.alpha = theme.supplyArea.alpha;
     source.subscribe((snapshot) => {
