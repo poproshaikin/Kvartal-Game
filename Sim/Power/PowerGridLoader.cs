@@ -18,7 +18,7 @@ public sealed class PowerGridLoader : IPowerGridLoader
     private sealed record PoiDto(string Kind, float X, float Y);
 
     public IReadOnlyList<Site> Load(
-        Stream map, IReadOnlyList<Quarter> quarters, ResourceAmount needs, double repairSeconds)
+        Stream map, IReadOnlyList<Quarter> quarters, IReadOnlyList<ResourceAmount> needs, double repairSeconds)
     {
         var dto = JsonSerializer.Deserialize<MapDto>(map, JsonSerializerOptions.Web)
                   ?? throw new InvalidDataException("Map is empty.");

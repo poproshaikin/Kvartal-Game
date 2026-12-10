@@ -26,7 +26,9 @@ public sealed class SnapshotBuilder(
                 consumption.DaysLeft(s).ToDictionary(d => d.Key.Value, d => d.Value),
                 world.Communities.Values.FirstOrDefault(c => c.SupplyPoint == s.Id)?.Residents,
                 s.Repair is { } job ? job.Done / job.Seconds : null,
-                s.Broken ? s.Repair!.Needs.Amount : null,
+                s.Broken
+                    ? s.Repair!.Needs.ToDictionary(n => n.Resource.Value, n => n.Amount)
+                    : new Dictionary<string, double>(),
                 s.Power is { } power && !s.Broken ? power.Quarters : []))
             .ToArray();
 

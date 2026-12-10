@@ -14,8 +14,8 @@ export interface SiteSnapshot {
   residents: number | null;
   /** How far the repair is, 0 to 1; null if the site never was broken. */
   repair: number | null;
-  /** How much of what the repair needs; null when nothing is left to repair. */
-  needs: number | null;
+  /** What the repair needs; empty when nothing is left to repair. */
+  needs: Record<string, number>;
   /** The quarters it lights. */
   lit: number[];
 }

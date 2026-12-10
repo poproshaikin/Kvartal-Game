@@ -29,7 +29,7 @@ using (var map = File.OpenRead(mapPath))
 
 var world = new World();
 // Repairing a substation: forty kilograms of materials and twenty minutes of one person's work.
-var repairNeeds = new ResourceAmount(WaterDemo.Materials, 40);
+ResourceAmount[] repairNeeds = [new ResourceAmount(WaterDemo.Materials, 40)];
 const double repairSeconds = 20 * 60;
 using (var map = File.OpenRead(mapPath))
 {

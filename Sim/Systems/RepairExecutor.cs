@@ -30,26 +30,29 @@ public sealed class RepairExecutor(World world, INavigator navigator, IInfluence
             return IdleReason.NoAssignments;
         }
 
-        var resource = site.Repair!.Needs.Resource;
-        if (person.Cargo.Get(resource) > 0)
+        var needs = site.Repair!.Needs;
+        if (needs.Any(n => person.Cargo.Get(n.Resource) > 0))
         {
-            return Go(person, assignment.Id, site, null, RepairStage.ToSite);
+            return Go(person, assignment.Id, site, null, null, RepairStage.ToSite);
         }
 
-        if (Missing(person, site) <= Negligible)
+        var missing = needs.Where(n => Missing(person, site, n) > Negligible).ToList();
+        if (missing.Count == 0)
         {
             // If everything is on the site, work; if others are still bringing it, wait there too.
-            return Go(person, assignment.Id, site, null, RepairStage.Working);
+            return Go(person, assignment.Id, site, null, null, RepairStage.Working);
         }
 
-        var source = world.Sites.Values
-            // Not what was brought for another repair, and not a community's things without a direct order.
-            .Where(s => !s.Broken && s.Stock.Get(resource) > 0
-                && world.Communities.Values.All(c => c.SupplyPoint != s.Id))
-            .MinBy(s => Vector2.DistanceSquared(s.Position, person.Position));
-        return source is null
-            ? IdleReason.NoMaterials
-            : Go(person, assignment.Id, site, source, RepairStage.ToSource);
+        // One kind per trip: the first one that can be found.
+        foreach (var need in missing)
+        {
+            if (Source(person, need.Resource) is { } source)
+            {
+                return Go(person, assignment.Id, site, source, need.Resource, RepairStage.ToSource);
+            }
+        }
+
+        return IdleReason.NoMaterials;
     }
 
     public void Step(Person person, float dt)
@@ -85,14 +88,22 @@ public sealed class RepairExecutor(World world, INavigator navigator, IInfluence
         }
     }
 
-    private IdleReason? Go(Person person, AssignmentId assignment, Site site, Site? source, RepairStage stage)
+    private Site? Source(Person person, ResourceId resource) =>
+        world.Sites.Values
+            // Not what was brought for another repair, and not a community's things without a direct order.
+            .Where(s => !s.Broken && s.Stock.Get(resource) > 0
+                && world.Communities.Values.All(c => c.SupplyPoint != s.Id))
+            .MinBy(s => Vector2.DistanceSquared(s.Position, person.Position));
+
+    private IdleReason? Go(
+        Person person, AssignmentId assignment, Site site, Site? source, ResourceId? resource, RepairStage stage)
     {
         if (!navigator.TrySend(person, (source ?? site).Position))
         {
             return IdleReason.NoPath;
         }
 
-        person.Current = new Repairing(assignment, site.Id, source?.Id, stage);
+        person.Current = new Repairing(assignment, site.Id, source?.Id, resource, stage);
         return null;
     }
 
@@ -100,10 +111,11 @@ public sealed class RepairExecutor(World world, INavigator navigator, IInfluence
     {
         var site = world.Sites[repairing.Site];
         var source = world.Sites[repairing.From!.Value];
-        var resource = site.Repair!.Needs.Resource;
+        var resource = repairing.Resource!.Value;
+        var need = site.Repair!.Needs.First(n => n.Resource == resource);
         var amount = Math.Min(
             Math.Min(source.Stock.Get(resource), loads.Room(person, resource)),
-            Missing(person, site));
+            Missing(person, site, need));
         var load = new ResourceAmount(resource, amount);
         if (amount <= Negligible || !source.Stock.TryTake([load]))
         {
@@ -119,16 +131,19 @@ public sealed class RepairExecutor(World world, INavigator navigator, IInfluence
             return;
         }
 
-        person.Current = repairing with { From = null, Stage = RepairStage.ToSite };
+        person.Current = repairing with { From = null, Resource = null, Stage = RepairStage.ToSite };
     }
 
     private void Unload(Person person, Repairing repairing)
     {
         var site = world.Sites[repairing.Site];
-        var resource = site.Repair!.Needs.Resource;
-        var cargo = new ResourceAmount(resource, person.Cargo.Get(resource));
-        var added = site.Stock.Add(cargo);
-        person.Cargo.TryTake([cargo with { Amount = added }]);
+        foreach (var need in site.Repair!.Needs)
+        {
+            var cargo = new ResourceAmount(need.Resource, person.Cargo.Get(need.Resource));
+            var added = site.Stock.Add(cargo);
+            person.Cargo.TryTake([cargo with { Amount = added }]);
+        }
+
         // Free to choose again: another trip, or the work itself.
         person.Current = null;
     }
@@ -140,7 +155,7 @@ public sealed class RepairExecutor(World world, INavigator navigator, IInfluence
         if (!job.Finished)
         {
             // Somebody is still on the way with the rest.
-            if (site.Stock.Get(job.Needs.Resource) < job.Needs.Amount - Negligible)
+            if (job.Needs.Any(n => site.Stock.Get(n.Resource) < n.Amount - Negligible))
             {
                 person.Current = null;
                 return;
@@ -153,7 +168,7 @@ public sealed class RepairExecutor(World world, INavigator navigator, IInfluence
             }
 
             // The materials are now part of the site.
-            site.Stock.TryTake([job.Needs with { Amount = Math.Min(site.Stock.Get(job.Needs.Resource), job.Needs.Amount) }]);
+            site.Stock.TryTake([.. job.Needs.Select(n => n with { Amount = Math.Min(site.Stock.Get(n.Resource), n.Amount) })]);
         }
 
         person.Assignments.RemoveAll(a => a.Id == repairing.Assignment);
@@ -161,12 +176,11 @@ public sealed class RepairExecutor(World world, INavigator navigator, IInfluence
     }
 
     /// <summary>What is still to be fetched, counting what others are already bringing.</summary>
-    private double Missing(Person person, Site site)
+    private double Missing(Person person, Site site, ResourceAmount need)
     {
-        var needs = site.Repair!.Needs;
         var coming = world.People.Values
             .Where(p => p != person && p.Current is Repairing other && other.Site == site.Id)
-            .Sum(p => p.Cargo.Get(needs.Resource));
-        return needs.Amount - site.Stock.Get(needs.Resource) - coming;
+            .Sum(p => p.Cargo.Get(need.Resource));
+        return need.Amount - site.Stock.Get(need.Resource) - coming;
     }
 }

@@ -15,7 +15,7 @@ export const uk = {
   leaveCart: 'залишити візок',
   takeHint: 'клік по візку — взяти його',
   repair:(name: string) => `полагодити: ${name}`,
-  brought: (have: number, need: number) => `матеріали ${have}/${need}`,
+  brought: (resource: string, have: number, need: number) => `${resource} ${have}/${need}`,
   repairing:'лагодить або йде лагодити',
   repairHint: 'клік по темному квадрату — полагодити підстанцію',
   influence: (percent: string) => `вплив: ${percent}%`,

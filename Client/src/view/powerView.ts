@@ -50,8 +50,10 @@ export class PowerView implements IView {
     // Substation index, percent repaired, and what to say while it is not.
     const state = touched.map((s): [number, number, string] => {
       const percent = Math.floor((s.repair ?? 1) * 100);
-      const brought = Math.floor(Object.values(s.stock)[0] ?? 0);
-      const text = percent > 0 ? `${percent}%` : uk.brought(brought, s.needs ?? 0);
+      const brought = Object.entries(s.needs).map(([id, need]) =>
+        uk.brought(uk.resources[id] ?? id, Math.floor(s.stock[id] ?? 0), need),
+      );
+      const text = percent > 0 ? `${percent}%` : brought.join('\n');
       return [s.id - FIRST_SITE_ID, percent, text];
     });
     const key = JSON.stringify(state);

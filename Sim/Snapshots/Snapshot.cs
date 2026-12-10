@@ -40,8 +40,8 @@ public sealed record SiteSnapshot(
     int? Residents,
     // How far the repair is, 0 to 1; null if the site never was broken.
     double? Repair,
-    // How much of what the repair needs; null when nothing is left to repair.
-    double? Needs,
+    // What the repair needs; empty when nothing is left to repair.
+    IReadOnlyDictionary<string, double> Needs,
     // The quarters it lights, empty until it works.
     IReadOnlyList<int> Lit);
 
