@@ -30,7 +30,9 @@ public sealed class WorkSystem(World world, IReadOnlyList<IWorkExecutor> executo
 
         var ordered = person.Assignments
             .Select(a => (Assignment: a, Executor: executors.First(e => e.Handles(a.Work))))
-            .OrderBy(x => x.Assignment.Priority)
+            // Direct orders come before standing work. A trip already under way is finished first.
+            .OrderByDescending(x => x.Assignment.Work.OneOff)
+            .ThenBy(x => x.Assignment.Priority)
             .ThenBy(x => x.Executor.DistanceTo(person, x.Assignment.Work))
             .ToList();
 

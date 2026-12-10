@@ -1,9 +1,16 @@
 namespace Kvartal.Sim.Model;
 
 /// <summary>A kind of job a person can be assigned to.</summary>
-public abstract record Work;
+public abstract record Work
+{
+    /// <summary>A direct order that is over once done, as opposed to standing work.</summary>
+    public virtual bool OneOff => true;
+}
 
-public sealed record Haul(RouteId Route, ResourceId Resource) : Work;
+public sealed record Haul(RouteId Route, ResourceId Resource) : Work
+{
+    public override bool OneOff => false;
+}
 
 /// <summary>One-off: go to a standing vehicle and take it.</summary>
 public sealed record TakeVehicle(VehicleId Vehicle) : Work;
