@@ -32,8 +32,8 @@ new WaterDemo(world, graph).Build(Point("Pump"), Point("Headquarters"), sandbox.
 new CrowdSpawner(world, graph, random).Spawn(sandbox.GetValue<int>("People"), area);
 var wander = new WanderSystem(world, graph, new AStarPathFindingAlgorithm(graph, connectivity), area, random);
 
-IWorkExecutor[] executors =
-    [new HaulExecutor(world, new StreetNavigator(graph, new AStarPathFindingAlgorithm(graph, connectivity)))];
+var navigator = new StreetNavigator(graph, new AStarPathFindingAlgorithm(graph, connectivity));
+IWorkExecutor[] executors = [new HaulExecutor(world, navigator), new DeliverExecutor(world, navigator)];
 var commands = new CommandQueue();
 var clients = new WebSocketClientHub(new JsonCommandReader(), commands);
 builder.Services.AddHostedService(_ => new GameLoop(

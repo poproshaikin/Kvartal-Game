@@ -14,7 +14,7 @@ export interface WorkerSnapshot {
   id: number;
   cargo: number;
   idle: string | null;
-  assignments: { id: number; route: number; resource: string; priority: number }[];
+  assignments: { id: number; priority: number; resource: string; route: number | null; from: number | null; to: number | null; amount: number | null }[];
 }
 
 export interface Snapshot {
@@ -33,6 +33,7 @@ export interface ISnapshotSource {
 export type Command =
   | { type: 'setSpeed'; speed: number }
   | { type: 'assign'; person: number; route: number; resource: string; priority: number }
+  | { type: 'deliver'; person: number; from?: number; to: number; resource: string; amount: number; priority: number }
   | { type: 'unassign'; person: number; assignment: number };
 
 export interface ICommandSender {

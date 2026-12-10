@@ -7,7 +7,8 @@ namespace Kvartal.Server;
 public sealed class JsonCommandReader : ICommandReader
 {
     private sealed record Message(
-        string? Type, int? Speed, int? Person, int? Route, string? Resource, int? Priority, int? Assignment);
+        string? Type, int? Speed, int? Person, int? Route, string? Resource, int? Priority, int? Assignment,
+        int? From, int? To, double? Amount);
 
     public Command? Read(ReadOnlySpan<byte> message, PlayerId player)
     {
@@ -18,6 +19,16 @@ public sealed class JsonCommandReader : ICommandReader
                 { Type: "setSpeed", Speed: { } speed } => new SetSpeed(player, speed),
                 { Type: "assign", Person: { } person, Route: { } route, Resource: { } resource, Priority: { } priority } =>
                     new Assign(player, new PersonId(person), new Haul(new RouteId(route), new ResourceId(resource)), priority),
+                { Type: "deliver", Person: { } person, To: { } to, Resource: { } resource, Amount: { } amount, Priority: { } priority } dto =>
+                    new Assign(
+                        player,
+                        new PersonId(person),
+                        new Deliver(
+                            dto.From is { } from ? new SiteId(from) : null,
+                            new SiteId(to),
+                            new ResourceId(resource),
+                            amount),
+                        priority),
                 { Type: "unassign", Person: { } person, Assignment: { } assignment } =>
                     new Unassign(player, new PersonId(person), new AssignmentId(assignment)),
                 _ => null,

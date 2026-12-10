@@ -26,13 +26,19 @@ public sealed class SnapshotBuilder(World world) : ISnapshotBuilder
                 p.Id.Value,
                 p.Cargo.Amounts.Values.Sum(),
                 p.Idle,
-                p.Assignments
-                    .Where(a => a.Work is Haul)
-                    .Select(a => (a.Id, a.Priority, Haul: (Haul)a.Work))
-                    .Select(a => new AssignmentSnapshot(a.Id.Value, a.Haul.Route.Value, a.Haul.Resource.Value, a.Priority))
-                    .ToArray()))
+                p.Assignments.Select(Describe).ToArray()))
             .ToArray();
 
         return new Snapshot(tick, people, sites, workers);
     }
+
+    private static AssignmentSnapshot Describe(Assignment assignment) => assignment.Work switch
+    {
+        Haul haul => new AssignmentSnapshot(
+            assignment.Id.Value, assignment.Priority, haul.Resource.Value, Route: haul.Route.Value),
+        Deliver order => new AssignmentSnapshot(
+            assignment.Id.Value, assignment.Priority, order.Resource.Value,
+            From: order.From?.Value, To: order.To.Value, Amount: order.Amount),
+        _ => throw new NotSupportedException(assignment.Work.GetType().Name),
+    };
 }

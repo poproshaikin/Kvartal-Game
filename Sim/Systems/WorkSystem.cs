@@ -29,14 +29,15 @@ public sealed class WorkSystem(World world, IReadOnlyList<IWorkExecutor> executo
         }
 
         var ordered = person.Assignments
-            .Select(a => (a.Work, a.Priority, Executor: executors.First(e => e.Handles(a.Work))))
-            .OrderBy(x => x.Priority)
-            .ThenBy(x => x.Executor.DistanceTo(person, x.Work));
+            .Select(a => (Assignment: a, Executor: executors.First(e => e.Handles(a.Work))))
+            .OrderBy(x => x.Assignment.Priority)
+            .ThenBy(x => x.Executor.DistanceTo(person, x.Assignment.Work))
+            .ToList();
 
         IdleReason? reason = null;
-        foreach (var (work, _, executor) in ordered)
+        foreach (var (assignment, executor) in ordered)
         {
-            var failed = executor.TryStart(person, work);
+            var failed = executor.TryStart(person, assignment);
             if (failed is null)
             {
                 person.Idle = null;

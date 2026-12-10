@@ -22,4 +22,12 @@ public sealed record SiteSnapshot(
 /// <summary>Extra facts about one of the player's own people.</summary>
 public sealed record WorkerSnapshot(int Id, double Cargo, IdleReason? Idle, IReadOnlyList<AssignmentSnapshot> Assignments);
 
-public sealed record AssignmentSnapshot(int Id, int Route, string Resource, int Priority);
+/// <summary>A standing haul has a route; a one-off delivery has a destination and an amount.</summary>
+public sealed record AssignmentSnapshot(
+    int Id,
+    int Priority,
+    string Resource,
+    int? Route = null,
+    int? From = null,
+    int? To = null,
+    double? Amount = null);

@@ -5,6 +5,10 @@ public abstract record Activity;
 
 public sealed record Hauling(Haul Haul, HaulStage Stage) : Activity;
 
+/// <summary>The source is chosen when the trip starts.</summary>
+public sealed record Delivering(AssignmentId Assignment, SiteId From, SiteId To, ResourceId Resource, HaulStage Stage)
+    : Activity;
+
 public enum HaulStage
 {
     ToSource,

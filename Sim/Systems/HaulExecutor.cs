@@ -16,9 +16,9 @@ public sealed class HaulExecutor(World world, INavigator navigator) : IWorkExecu
         return Vector2.Distance(person.Position, world.Sites[route.From].Position);
     }
 
-    public IdleReason? TryStart(Person person, Work work)
+    public IdleReason? TryStart(Person person, Assignment assignment)
     {
-        var haul = (Haul)work;
+        var haul = (Haul)assignment.Work;
         var route = world.Routes[haul.Route];
         var from = world.Sites[route.From];
         var to = world.Sites[route.To];
@@ -78,10 +78,13 @@ public sealed class HaulExecutor(World world, INavigator navigator) : IWorkExecu
         }
     }
 
-    public void Cancel(Person person, Work work)
+    public void Cancel(Person person, Assignment removed)
     {
         // A loaded hauler delivers first.
-        if (person.Current is Hauling { Stage: HaulStage.ToSource } hauling && hauling.Haul == work)
+        // The same work may still be assigned another time.
+        if (person.Current is Hauling { Stage: HaulStage.ToSource } hauling
+            && hauling.Haul == removed.Work
+            && person.Assignments.All(a => a.Work != removed.Work))
         {
             person.Current = null;
             person.Path.Clear();
@@ -131,6 +134,12 @@ public sealed class HaulExecutor(World world, INavigator navigator) : IWorkExecu
             {
                 // Someone still going for the load is expected to bring a full one.
                 total += hauling.Stage == HaulStage.ToSource ? person.CarryCapacity : person.Cargo.Get(resource);
+            }
+
+            // One-off deliveries to the same place count too.
+            if (person.Current is Delivering trip && trip.Resource == resource && trip.To == destination)
+            {
+                total += trip.Stage == HaulStage.ToSource ? person.CarryCapacity : person.Cargo.Get(resource);
             }
         }
 

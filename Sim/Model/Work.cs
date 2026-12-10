@@ -7,3 +7,8 @@ public sealed record Haul(RouteId Route, ResourceId Resource) : Work;
 
 /// <param name="Priority">1 is the most important.</param>
 public sealed record Assignment(AssignmentId Id, Work Work, int Priority);
+
+/// <summary>A one-off order: bring this much and be done.</summary>
+/// <param name="From">Null to take it wherever it can be found.</param>
+/// <param name="Amount">What is still left to bring.</param>
+public sealed record Deliver(SiteId? From, SiteId To, ResourceId Resource, double Amount) : Work;

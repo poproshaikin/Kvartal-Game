@@ -22,7 +22,7 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
     {
         if (Own(command.Player, command.Person) is not { } person
             || command.Priority < 1
-            || command.Work is Haul haul && !world.Routes.ContainsKey(haul.Route))
+            || !Possible(command.Work))
         {
             return;
         }
@@ -41,12 +41,21 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
 
         person.Assignments.Remove(assignment);
 
-        // The same work may still be assigned another time.
-        if (person.Current is { } activity && person.Assignments.All(a => a.Work != assignment.Work))
+        if (person.Current is { } activity)
         {
-            executors.First(e => e.Handles(activity)).Cancel(person, assignment.Work);
+            executors.First(e => e.Handles(activity)).Cancel(person, assignment);
         }
     }
+
+    private bool Possible(Work work) => work switch
+    {
+        Haul haul => world.Routes.ContainsKey(haul.Route),
+        Deliver order => order.Amount > 0
+            && order.From != order.To
+            && world.Sites.ContainsKey(order.To)
+            && (order.From is not { } from || world.Sites.ContainsKey(from)),
+        _ => false,
+    };
 
     private Person? Own(PlayerId player, PersonId id) =>
         world.People.TryGetValue(id, out var person) && person.Owner == player ? person : null;

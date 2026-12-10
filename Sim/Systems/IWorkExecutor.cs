@@ -13,10 +13,10 @@ public interface IWorkExecutor
 
     /// <summary>Takes up the work if it is needed.</summary>
     /// <returns>Null if started, otherwise why not.</returns>
-    IdleReason? TryStart(Person person, Work work);
+    IdleReason? TryStart(Person person, Assignment assignment);
 
     /// <summary>The work was taken away: drop it, unless something is already being carried.</summary>
-    void Cancel(Person person, Work work);
+    void Cancel(Person person, Assignment removed);
 
     /// <summary>Advances the current activity.</summary>
     void Step(Person person);
