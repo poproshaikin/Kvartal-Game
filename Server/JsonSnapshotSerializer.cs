@@ -20,6 +20,7 @@ public sealed class JsonSnapshotSerializer : ISnapshotSerializer
             // Decimeters are enough for drawing.
             People = snapshot.People.Select(p => new object[] { p.Id, MathF.Round(p.X, 1), MathF.Round(p.Y, 1) }),
             snapshot.Sites,
+            snapshot.Routes,
             snapshot.Workers,
         }, Options);
 }

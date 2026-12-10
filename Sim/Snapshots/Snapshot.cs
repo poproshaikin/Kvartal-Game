@@ -7,7 +7,10 @@ public sealed record Snapshot(
     long Tick,
     IReadOnlyList<PersonSnapshot> People,
     IReadOnlyList<SiteSnapshot> Sites,
+    IReadOnlyList<RouteSnapshot> Routes,
     IReadOnlyList<WorkerSnapshot> Workers);
+
+public readonly record struct RouteSnapshot(int Id, int From, int To);
 
 public readonly record struct PersonSnapshot(int Id, float X, float Y);
 

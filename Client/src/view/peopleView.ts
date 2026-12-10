@@ -37,6 +37,11 @@ export class PeopleView implements IView {
     source.subscribe((snapshot) => this.receive(snapshot));
   }
 
+  /** Where the person is drawn right now. */
+  positionOf(id: number) {
+    return this.people.get(id)?.sprite.position;
+  }
+
   update(view: Viewport) {
     const t = Math.min(1, (performance.now() - this.receivedAt) / this.interval);
     const size = 2 * Math.max(theme.people.radiusMeters, theme.people.minRadiusPixels / view.scale);

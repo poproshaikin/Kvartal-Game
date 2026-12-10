@@ -68,6 +68,7 @@ export const theme = {
   people: {
     color: 0x2457c5,
     workerColor: 0xe8590c,
+    selection: 0xffffff,
     // Workers are drawn this many times bigger.
     workerSize: 1.6,
     outline: 0xffffff,

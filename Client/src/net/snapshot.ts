@@ -22,6 +22,7 @@ export interface Snapshot {
   speed: number;
   people: PersonSnapshot[];
   sites: SiteSnapshot[];
+  routes: { id: number; from: number; to: number }[];
   workers: WorkerSnapshot[];
 }
 

@@ -6,6 +6,7 @@ import { theme } from './theme';
 import { Camera } from './view/camera';
 import { FrameStats } from './view/frameStats';
 import { PeopleView } from './view/peopleView';
+import { PersonPanel } from './view/personPanel';
 import { SitesView } from './view/sitesView';
 import { SpeedControls } from './view/speedControls';
 import type { IView } from './view/view';
@@ -44,7 +45,9 @@ source.subscribe((snapshot) => {
   );
 });
 
-const views: IView[] = [...createMapLayers(map), new PeopleView(app.renderer, source), new SitesView(source)];
+const people = new PeopleView(app.renderer, source);
+const panel = new PersonPanel(document.getElementById('person')!, people, camera, source, source);
+const views: IView[] = [...createMapLayers(map), people, new SitesView(source), panel];
 new WorkerList(document.getElementById('workers')!, source);
 new SpeedControls(document.getElementById('speed')!, source, source);
 const world = new Container();

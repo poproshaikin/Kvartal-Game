@@ -7,6 +7,9 @@ export const uk = {
   worker: 'Носій',
   carries: 'несе',
   walking: 'іде по вантаж',
+  nearest: 'звідки знайдеться',
+  haul: (resource: string, from: string, to: string) => `носити: ${resource}, ${from} → ${to}`,
+  deliver: (resource: string, amount: number, to: string) => `віднести: ${resource} ${amount}, → ${to}`,
   idle: {
     NoAssignments: 'без справи',
     NoTarget: 'нема куди складати',

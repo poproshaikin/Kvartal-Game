@@ -29,6 +29,24 @@ export class Camera {
     }, { passive: false });
   }
 
+  /** A press and release without dragging, in world meters. */
+  onClick(listener: (x: number, y: number, scale: number) => void) {
+    let downX = 0;
+    let downY = 0;
+    this.canvas.addEventListener('pointerdown', (e) => {
+      downX = e.offsetX;
+      downY = e.offsetY;
+    });
+    this.canvas.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.offsetX - downX, e.offsetY - downY) > 4) return;
+      listener(
+        this.x + (e.offsetX - this.canvas.clientWidth / 2) / this.scale,
+        this.y + (e.offsetY - this.canvas.clientHeight / 2) / this.scale,
+        this.scale,
+      );
+    });
+  }
+
   lookAt(x: number, y: number) {
     this.x = x;
     this.y = y;

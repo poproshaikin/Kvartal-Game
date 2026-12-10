@@ -20,6 +20,10 @@ public sealed class SnapshotBuilder(World world) : ISnapshotBuilder
                 s.Stock.Amounts.ToDictionary(a => a.Key.Value, a => a.Value)))
             .ToArray();
 
+        var routes = world.Routes.Values
+            .Select(r => new RouteSnapshot(r.Id.Value, r.From.Value, r.To.Value))
+            .ToArray();
+
         var workers = world.People.Values
             .Where(p => p.Owner is not null)
             .Select(p => new WorkerSnapshot(
@@ -29,7 +33,7 @@ public sealed class SnapshotBuilder(World world) : ISnapshotBuilder
                 p.Assignments.Select(Describe).ToArray()))
             .ToArray();
 
-        return new Snapshot(tick, people, sites, workers);
+        return new Snapshot(tick, people, sites, routes, workers);
     }
 
     private static AssignmentSnapshot Describe(Assignment assignment) => assignment.Work switch
