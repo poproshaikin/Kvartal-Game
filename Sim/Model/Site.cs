@@ -11,6 +11,7 @@ public sealed class Site
     public required Vector2 Position { get; init; }
 
     public Stock Stock { get; } = new();
+    public Dictionary<ResourceId, StockTarget> Targets { get; } = new();
     public Production? Production { get; set; }
 
     /// <summary>Our people are supplied from this stock.</summary>

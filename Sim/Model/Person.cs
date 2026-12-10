@@ -14,4 +14,13 @@ public sealed class Person
 
     /// <summary>Waypoints still ahead.</summary>
     public Queue<Vector2> Path { get; } = new();
+
+    public List<Assignment> Assignments { get; } = new();
+    public Activity? Current { get; set; }
+
+    /// <summary>Why there is nothing to do; null while busy.</summary>
+    public IdleReason? Idle { get; set; }
+
+    public Stock Cargo { get; } = new();
+    public double CarryCapacity { get; set; } = 20;
 }

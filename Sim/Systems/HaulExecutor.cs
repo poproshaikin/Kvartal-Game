@@ -1,0 +1,129 @@
+using System.Numerics;
+using Kvartal.Sim.Model;
+using Kvartal.Sim.PathFinding;
+
+namespace Kvartal.Sim.Systems;
+
+public sealed class HaulExecutor(World world, INavigator navigator) : IWorkExecutor
+{
+    public bool Handles(Work work) => work is Haul;
+
+    public bool Handles(Activity activity) => activity is Hauling;
+
+    public float DistanceTo(Person person, Work work)
+    {
+        var route = world.Routes[((Haul)work).Route];
+        return Vector2.Distance(person.Position, world.Sites[route.From].Position);
+    }
+
+    public IdleReason? TryStart(Person person, Work work)
+    {
+        var haul = (Haul)work;
+        var route = world.Routes[haul.Route];
+        var from = world.Sites[route.From];
+        var to = world.Sites[route.To];
+
+        if (!to.Targets.TryGetValue(haul.Resource, out var target))
+        {
+            return IdleReason.NoTarget;
+        }
+
+        // What is already on the way counts, or everyone would rush for the same load.
+        var coming = to.Stock.Get(haul.Resource) + InTransit(to.Id, haul.Resource);
+        if (coming < target.Low)
+        {
+            target.Needed = true;
+        }
+
+        if (coming >= target.Enough)
+        {
+            target.Needed = false;
+        }
+
+        if (!target.Needed)
+        {
+            return IdleReason.EnoughStock;
+        }
+
+        if (from.Stock.Get(haul.Resource) <= 0)
+        {
+            return IdleReason.SourceEmpty;
+        }
+
+        if (!navigator.TrySend(person, from.Position))
+        {
+            return IdleReason.NoPath;
+        }
+
+        person.Current = new Hauling(haul, HaulStage.ToSource);
+        return null;
+    }
+
+    public void Step(Person person)
+    {
+        // Still walking.
+        if (person.Path.Count > 0)
+        {
+            return;
+        }
+
+        var hauling = (Hauling)person.Current!;
+        if (hauling.Stage == HaulStage.ToSource)
+        {
+            Load(person, hauling);
+        }
+        else
+        {
+            Unload(person, hauling);
+        }
+    }
+
+    private void Load(Person person, Hauling hauling)
+    {
+        var resource = hauling.Haul.Resource;
+        var route = world.Routes[hauling.Haul.Route];
+        var from = world.Sites[route.From];
+
+        var load = new ResourceAmount(resource, Math.Min(from.Stock.Get(resource), person.CarryCapacity));
+        if (load.Amount <= 0 || !from.Stock.TryTake([load]))
+        {
+            person.Current = null;
+            return;
+        }
+
+        person.Cargo.Add(load);
+        if (!navigator.TrySend(person, world.Sites[route.To].Position))
+        {
+            person.Current = null;
+            return;
+        }
+
+        person.Current = hauling with { Stage = HaulStage.ToDestination };
+    }
+
+    private void Unload(Person person, Hauling hauling)
+    {
+        var resource = hauling.Haul.Resource;
+        var cargo = new ResourceAmount(resource, person.Cargo.Get(resource));
+        person.Cargo.TryTake([cargo]);
+        world.Sites[world.Routes[hauling.Haul.Route].To].Stock.Add(cargo);
+        person.Current = null;
+    }
+
+    private double InTransit(SiteId destination, ResourceId resource)
+    {
+        var total = 0.0;
+        foreach (var person in world.People.Values)
+        {
+            if (person.Current is Hauling hauling
+                && hauling.Haul.Resource == resource
+                && world.Routes[hauling.Haul.Route].To == destination)
+            {
+                // Someone still going for the load is expected to bring a full one.
+                total += hauling.Stage == HaulStage.ToSource ? person.CarryCapacity : person.Cargo.Get(resource);
+            }
+        }
+
+        return total;
+    }
+}

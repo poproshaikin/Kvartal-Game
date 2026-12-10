@@ -34,8 +34,8 @@ public sealed class WanderSystem : IWanderSystem
     {
         foreach (var person in _world.People.Values)
         {
-            // Someone with an empty path stands exactly on the node they were heading to.
-            if (person.Path.Count > 0 || !_nodeAt.TryGetValue(person.Position, out var from))
+            // Workers are not ours to send around. Someone with an empty path stands exactly on a node.
+            if (person.Assignments.Count > 0 || person.Path.Count > 0 || !_nodeAt.TryGetValue(person.Position, out var from))
             {
                 continue;
             }
