@@ -2,6 +2,9 @@
   <Folder Name="/Sandbox/">
     <Project Path="Sandbox/Kvartal.Sandbox.csproj" />
   </Folder>
+  <Folder Name="/Server/">
+    <Project Path="Server/Kvartal.Server.csproj" />
+  </Folder>
   <Folder Name="/Sim/">
     <Project Path="Sim/Kvartal.Sim.csproj" />
   </Folder>

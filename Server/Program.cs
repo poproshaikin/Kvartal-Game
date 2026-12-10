@@ -1,0 +1,59 @@
+using System.Numerics;
+using Kvartal.Sandbox;
+using Kvartal.Server;
+using Kvartal.Sim;
+using Kvartal.Sim.Model;
+using Kvartal.Sim.PathFinding;
+using Kvartal.Sim.Snapshots;
+using Kvartal.Sim.Streets;
+using Kvartal.Sim.Systems;
+
+var builder = WebApplication.CreateBuilder(args);
+var config = builder.Configuration;
+var mapPath = Path.GetFullPath(config["Map"]!, builder.Environment.ContentRootPath);
+
+StreetGraph graph;
+using (var map = File.OpenRead(mapPath))
+{
+    graph = new StreetGraphLoader().Load(map);
+}
+
+var world = new World();
+var connectivity = new StreetConnectivity(graph);
+var random = new Random();
+
+// Sandbox: a wandering crowd to load the server and the client.
+var sandbox = config.GetSection("Sandbox");
+var center = new Vector2(sandbox.GetValue<float>("X"), sandbox.GetValue<float>("Y"));
+var area = new AreaPicker(graph, connectivity).Pick(center, sandbox.GetValue<float>("Radius"));
+new CrowdSpawner(world, graph, random).Spawn(sandbox.GetValue<int>("People"), area);
+var wander = new WanderSystem(world, graph, new AStarPathFindingAlgorithm(graph, connectivity), area, random);
+
+var clients = new WebSocketClientHub();
+builder.Services.AddHostedService(_ => new GameLoop(
+    wander,
+    new Simulation(new MovementSystem(world)),
+    new SnapshotBuilder(world),
+    new JsonSnapshotSerializer(),
+    clients));
+
+var app = builder.Build();
+app.UseWebSockets();
+
+app.MapGet("/map", () => Results.File(mapPath, "application/json"));
+
+app.Map("/ws", async (HttpContext context) =>
+{
+    if (!context.WebSockets.IsWebSocketRequest)
+    {
+        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+        return;
+    }
+
+    using var socket = await context.WebSockets.AcceptWebSocketAsync();
+    using var cancel = CancellationTokenSource.CreateLinkedTokenSource(
+        context.RequestAborted, app.Lifetime.ApplicationStopping);
+    await ((IClientHub)clients).Serve(socket, cancel.Token);
+});
+
+app.Run();
