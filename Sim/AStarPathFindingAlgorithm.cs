@@ -3,7 +3,8 @@ using System.Numerics;
 namespace Kvartal.Sim;
 
 /// <summary>A* with straight-line distance as the heuristic. Not thread safe: buffers are reused.</summary>
-public sealed class AStarPathFindingAlgorithm(StreetGraph graph) : IPathFindingAlgorithm
+public sealed class AStarPathFindingAlgorithm(StreetGraph graph, IStreetConnectivity connectivity)
+    : IPathFindingAlgorithm
 {
     private readonly float[] _cost = new float[graph.Nodes.Length];
     private readonly int[] _cameFrom = new int[graph.Nodes.Length];
@@ -18,6 +19,12 @@ public sealed class AStarPathFindingAlgorithm(StreetGraph graph) : IPathFindingA
 
     public IReadOnlyList<int>? Find(int from, int to)
     {
+        // Without this A* would explore the whole piece of the graph before giving up.
+        if (!connectivity.AreConnected(from, to))
+        {
+            return null;
+        }
+
         _search++;
         _open.Clear();
 
