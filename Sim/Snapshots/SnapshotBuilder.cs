@@ -1,8 +1,9 @@
 using Kvartal.Sim.Model;
+using Kvartal.Sim.Systems;
 
 namespace Kvartal.Sim.Snapshots;
 
-public sealed class SnapshotBuilder(World world) : ISnapshotBuilder
+public sealed class SnapshotBuilder(World world, IConsumptionSystem consumption) : ISnapshotBuilder
 {
     public Snapshot Build(long tick)
     {
@@ -17,7 +18,8 @@ public sealed class SnapshotBuilder(World world) : ISnapshotBuilder
                 s.Position.Y,
                 s.IsHeadquarters,
                 s.Production?.Outputs.Select(o => o.Resource.Value).ToArray() ?? [],
-                s.Stock.Amounts.ToDictionary(a => a.Key.Value, a => a.Value)))
+                s.Stock.Amounts.ToDictionary(a => a.Key.Value, a => a.Value),
+                consumption.DaysLeft(s).ToDictionary(d => d.Key.Value, d => d.Value)))
             .ToArray();
 
         var routes = world.Routes.Values

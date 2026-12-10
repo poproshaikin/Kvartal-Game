@@ -14,7 +14,10 @@ public sealed class Site
     public Dictionary<ResourceId, StockTarget> Targets { get; } = new();
     public Production? Production { get; set; }
 
-    /// <summary>Our people are supplied from this stock.</summary>
+    /// <summary>Whose site this is; null if nobody's.</summary>
+    public PlayerId? Owner { get; set; }
+
+    /// <summary>The owner's people are supplied from this stock.</summary>
     public bool IsHeadquarters { get; set; }
 
     /// <summary>Time spent on the current batch; null when none is in progress.</summary>

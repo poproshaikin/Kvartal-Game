@@ -9,7 +9,6 @@ namespace Kvartal.Server;
 /// <summary>The only thread that touches the world.</summary>
 public sealed class GameLoop(
     IWanderSystem wander,
-    IThirstSystem thirst,
     Simulation simulation,
     ISnapshotBuilder snapshots,
     ISnapshotSerializer serializer,
@@ -58,7 +57,6 @@ public sealed class GameLoop(
         {
             wander.Step();
             simulation.Step(dt);
-            thirst.Step(dt);
             done++;
         }
 

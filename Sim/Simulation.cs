@@ -3,7 +3,11 @@ using Kvartal.Sim.Systems;
 namespace Kvartal.Sim;
 
 /// <summary>One world step: systems are called here, in order.</summary>
-public sealed class Simulation(IWorkSystem work, IMovementSystem movement, IProductionSystem production)
+public sealed class Simulation(
+    IWorkSystem work,
+    IMovementSystem movement,
+    IProductionSystem production,
+    IConsumptionSystem consumption)
 {
     /// <param name="dt">Game seconds.</param>
     public void Step(float dt)
@@ -11,5 +15,6 @@ public sealed class Simulation(IWorkSystem work, IMovementSystem movement, IProd
         work.Step();
         movement.Step(dt);
         production.Step(dt);
+        consumption.Step(dt);
     }
 }

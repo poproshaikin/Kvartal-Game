@@ -40,6 +40,7 @@ export class SitesView implements IView {
 
     const name = site.headquarters ? uk.headquarters : site.produces.includes('water') ? uk.pump : uk.site;
     const stock = Object.entries(site.stock).map(([id, amount]) => `${uk.resources[id] ?? id} ${Math.floor(amount)}`);
-    marker.label.text = [name, ...stock].join('\n');
+    const left = Object.entries(site.daysLeft).map(([id, days]) => uk.lasts(uk.resources[id] ?? id, days.toFixed(1)));
+    marker.label.text = [name, ...stock, ...left].join('\n');
   }
 }

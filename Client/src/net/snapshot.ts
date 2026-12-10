@@ -8,6 +8,7 @@ export interface SiteSnapshot {
   headquarters: boolean;
   produces: string[];
   stock: Record<string, number>;
+  daysLeft: Record<string, number>;
 }
 
 export interface WorkerSnapshot {

@@ -36,14 +36,16 @@ var navigator = new StreetNavigator(graph, new AStarPathFindingAlgorithm(graph, 
 IWorkExecutor[] executors = [new HaulExecutor(world, navigator), new DeliverExecutor(world, navigator)];
 var commands = new CommandQueue();
 var clients = new WebSocketClientHub(new JsonCommandReader(), commands);
+// Liters per person per day: drinking, cooking and a poor wash.
+var consumption = new ConsumptionSystem(world, [new ResourceAmount(WaterDemo.Water, 10)]);
 builder.Services.AddHostedService(_ => new GameLoop(
     wander,
-    new ThirstSystem(world),
     new Simulation(
         new WorkSystem(world, executors),
         new MovementSystem(world),
-        new ProductionSystem(world)),
-    new SnapshotBuilder(world),
+        new ProductionSystem(world),
+        consumption),
+    new SnapshotBuilder(world, consumption),
     new JsonSnapshotSerializer(),
     clients,
     commands,

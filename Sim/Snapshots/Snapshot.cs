@@ -20,7 +20,8 @@ public sealed record SiteSnapshot(
     float Y,
     bool Headquarters,
     IReadOnlyList<string> Produces,
-    IReadOnlyDictionary<string, double> Stock);
+    IReadOnlyDictionary<string, double> Stock,
+    IReadOnlyDictionary<string, double> DaysLeft);
 
 /// <summary>Extra facts about one of the player's own people.</summary>
 public sealed record WorkerSnapshot(int Id, double Cargo, IdleReason? Idle, IReadOnlyList<AssignmentSnapshot> Assignments);
