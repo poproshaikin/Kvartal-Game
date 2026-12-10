@@ -2,7 +2,7 @@ namespace Kvartal.Server;
 
 public sealed class GameClock : IGameClock
 {
-    private static readonly int[] Allowed = [0, 1, 3, 10];
+    private static readonly int[] Allowed = [0, 1, 3, 10, 30];
 
     public int Speed { get; private set; } = 1;
 
