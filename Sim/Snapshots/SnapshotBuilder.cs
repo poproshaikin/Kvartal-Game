@@ -13,7 +13,8 @@ public sealed class SnapshotBuilder(
             .ToArray();
 
         var sites = world.Sites.Values
-            .Where(s => !Untouched(s))
+            // Other players' posts are not shown: they are only marks on their owner's map.
+            .Where(s => !Untouched(s) && (s.Guards is null || s.Owner == viewer))
             .Select(s => new SiteSnapshot(
                 s.Id.Value,
                 s.Kind,
@@ -29,7 +30,11 @@ public sealed class SnapshotBuilder(
                 s.Broken
                     ? s.Repair!.Needs.ToDictionary(n => n.Resource.Value, n => n.Amount)
                     : new Dictionary<string, double>(),
-                s.Power is { } power && !s.Broken ? power.Quarters : []))
+                s.Power is { } power && !s.Broken ? power.Quarters : [],
+                s.Guards is null
+                    ? null
+                    : world.People.Values.Count(p => p.Current is Guarding g && g.Post == s.Id && p.Path.Count == 0),
+                s.Guards?.Keep))
             .ToArray();
 
         var routes = world.Routes.Values
@@ -53,6 +58,7 @@ public sealed class SnapshotBuilder(
                     Moving => p.Path.Count > 0 ? "moving" : "holding",
                     Attacking => "attacking",
                     Intercepting => "intercepting",
+                    Guarding => p.Path.Count > 0 ? "toPost" : "onPost",
                     _ => null,
                 },
                 Math.Max(0, p.Health),
@@ -91,6 +97,8 @@ public sealed class SnapshotBuilder(
             From: order.From?.Value, To: order.To.Value, Amount: order.Amount),
         TakeVehicle take => new AssignmentSnapshot(
             assignment.Id.Value, assignment.Priority, "", Vehicle: take.Vehicle.Value),
+        Guard guard => new AssignmentSnapshot(
+            assignment.Id.Value, assignment.Priority, "", Post: guard.Post.Value),
         // No resource is involved in a repair.
         Repair repair => new AssignmentSnapshot(
             assignment.Id.Value, assignment.Priority, "", Repair: repair.Site.Value),

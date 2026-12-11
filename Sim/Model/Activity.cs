@@ -34,6 +34,10 @@ public sealed record Attacking(PersonId Target) : Activity;
 /// <param name="Holding">Was waiting under orders and goes back to that.</param>
 public sealed record Intercepting(PersonId Target, Vector2 Post, bool Holding) : Activity;
 
+/// <summary>On the way to a guard post, or standing there.</summary>
+/// <param name="LookIn">Seconds until looking for more important work.</param>
+public sealed record Guarding(AssignmentId Assignment, SiteId Post, double LookIn) : Activity;
+
 /// <summary>Beating off whoever is robbing or attacking nearby.</summary>
 public sealed record Fighting : Activity;
 

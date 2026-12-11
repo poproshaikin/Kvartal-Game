@@ -22,6 +22,19 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
             case SetReaction set when Own(set.Player, set.Person) is { } person:
                 person.OnThreat = set.OnThreat;
                 break;
+            case PlacePost place:
+                var id = new SiteId(world.Sites.Keys.Max(s => s.Value) + 1);
+                world.Sites.Add(id, new Site
+                {
+                    Id = id, Kind = "post", Owner = place.Player, Position = place.Point, Guards = new GuardDuty(),
+                });
+                break;
+            case RemovePost remove when Post(remove.Player, remove.Post) is { } post:
+                Remove(post);
+                break;
+            case SetKeep keep when keep.Keep >= 0 && Post(keep.Player, keep.Post) is { Guards: { } duty }:
+                duty.Keep = keep.Keep;
+                break;
             case MoveTo move:
                 orders.MoveTo(Own(move.Player, move.People), move.Point);
                 break;
@@ -42,7 +55,9 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
     {
         if (Own(command.Player, command.Person) is not { } person
             || command.Priority < 1
-            || !Possible(command.Player, command.Work))
+            || !Possible(command.Player, command.Work)
+            // One assignment to a post is enough.
+            || (command.Work is Guard && person.Assignments.Any(a => a.Work == command.Work)))
         {
             return;
         }
@@ -65,6 +80,28 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
         {
             executors.First(e => e.Handles(activity)).Cancel(person, assignment);
         }
+    }
+
+    private Site? Post(PlayerId player, SiteId id) =>
+        world.Sites.TryGetValue(id, out var site) && site.Guards is not null && site.Owner == player ? site : null;
+
+    // The post goes, and with it the assignments to it.
+    private void Remove(Site post)
+    {
+        var work = new Guard(post.Id);
+        foreach (var person in world.People.Values)
+        {
+            foreach (var assignment in person.Assignments.Where(a => a.Work == work).ToList())
+            {
+                person.Assignments.Remove(assignment);
+                if (person.Current is { } activity)
+                {
+                    executors.First(e => e.Handles(activity)).Cancel(person, assignment);
+                }
+            }
+        }
+
+        world.Sites.Remove(post.Id);
     }
 
     private void Leave(LeaveVehicle command)
@@ -91,6 +128,7 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
             && world.Sites.ContainsKey(order.To)
             && (order.From is not { } from || world.Sites.ContainsKey(from)),
         Repair repair => world.Sites.TryGetValue(repair.Site, out var site) && site.Broken,
+        Guard guard => Post(player, guard.Post) is not null,
         _ => false,
     };
 

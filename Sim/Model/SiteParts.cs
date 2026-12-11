@@ -13,5 +13,12 @@ public sealed class RepairJob
     public bool Finished => Done >= Seconds;
 }
 
+/// <summary>A place people stand guard at.</summary>
+public sealed class GuardDuty
+{
+    /// <summary>A guard may step away for other work only if this many stay.</summary>
+    public int Keep { get; set; }
+}
+
 /// <param name="Quarters">The quarters that get light from here.</param>
 public sealed record PowerSupply(IReadOnlyList<int> Quarters);

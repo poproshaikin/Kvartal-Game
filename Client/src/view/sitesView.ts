@@ -16,12 +16,20 @@ export class SitesView implements IView {
   private readonly markers = new Map<number, Marker>();
 
   constructor(source: ISnapshotSource) {
-    source.subscribe((snapshot) =>
-      snapshot.sites
+    source.subscribe((snapshot) => {
+      const sites = snapshot.sites
         // Substations are drawn by the power view.
-        .filter((site) => site.kind !== 'substation')
-        .forEach((site) => this.show(site, snapshot.communities.find((c) => c.supplyPoint === site.id))),
-    );
+        .filter((site) => site.kind !== 'substation');
+      sites.forEach((site) => this.show(site, snapshot.communities.find((c) => c.supplyPoint === site.id)));
+
+      // Posts can be removed.
+      const present = new Set(sites.map((s) => s.id));
+      for (const [id, marker] of this.markers) {
+        if (present.has(id)) continue;
+        marker.container.destroy({ children: true });
+        this.markers.delete(id);
+      }
+    });
   }
 
   update(view: Viewport) {
@@ -58,6 +66,7 @@ export class SitesView implements IView {
         regard.push(`  ${uk.deeds[kind] ?? kind} ${points >= 0 ? '+' : ''}${points.toFixed(1)}`);
       }
     }
-    marker.label.text = [name, ...residents, ...stock, ...left, ...regard].join('\n');
+    const post = site.keep === null ? [] : [uk.postState(site.guarding ?? 0, site.keep)];
+    marker.label.text = [name, ...post, ...residents, ...stock, ...left, ...regard].join('\n');
   }
 }

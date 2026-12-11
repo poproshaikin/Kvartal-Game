@@ -24,5 +24,11 @@ public sealed record RunAway(PlayerId Player, IReadOnlyList<PersonId> People) : 
 
 public sealed record Release(PlayerId Player, IReadOnlyList<PersonId> People) : Command(Player);
 
+public sealed record PlacePost(PlayerId Player, Vector2 Point) : Command(Player);
+
+public sealed record RemovePost(PlayerId Player, SiteId Post) : Command(Player);
+
+public sealed record SetKeep(PlayerId Player, SiteId Post, int Keep) : Command(Player);
+
 /// <summary>Leave the cart where you are, after delivering what is on it.</summary>
 public sealed record LeaveVehicle(PlayerId Player, PersonId Person) : Command(Player);

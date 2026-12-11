@@ -36,7 +36,9 @@ public sealed class GuardSystem(
             var holding = guard.Current is Moving && guard.Path.Count == 0;
             // Between two trips someone with work to do is not free.
             var free = guard.Current is null && (guard.Assignments.Count == 0 || guard.Idle is not null);
-            if (guard.OnThreat != Reaction.Fight || !(holding || free) || melee.Scared(guard))
+            // At a post anyone guards, whatever they were told to do when threatened: it is the job.
+            var onPost = guard.Current is Guarding && guard.Path.Count == 0;
+            if (!(onPost || (guard.OnThreat == Reaction.Fight && (holding || free))) || melee.Scared(guard))
             {
                 continue;
             }

@@ -78,6 +78,7 @@ IWorkExecutor[] executors =
     new DeliverExecutor(world, navigator, influence, loads),
     new RepairExecutor(world, navigator, influence, loads),
     new TakeVehicleExecutor(world, navigator),
+    new GuardPostExecutor(world, navigator),
     new RobExecutor(world, navigator, loads, bases, melee, robbery, fight),
     new EscapeExecutor(world, navigator, bases, melee, robbery, fight),
 ];

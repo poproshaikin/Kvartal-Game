@@ -10,7 +10,7 @@ public sealed class JsonCommandReader : ICommandReader
     private sealed record Message(
         string? Type, int? Speed, int? Person, int? Route, string? Resource, int? Priority, int? Assignment,
         int? From, int? To, double? Amount, int? Site, int? Vehicle, string? Reaction,
-        int[]? People, float? X, float? Y, int? Target);
+        int[]? People, float? X, float? Y, int? Target, int? Keep);
 
     public Command? Read(ReadOnlySpan<byte> message, PlayerId player)
     {
@@ -43,6 +43,11 @@ public sealed class JsonCommandReader : ICommandReader
                     new Attack(player, Ids(people), new PersonId(target)),
                 { Type: "run", People: { } people } => new RunAway(player, Ids(people)),
                 { Type: "release", People: { } people } => new Release(player, Ids(people)),
+                { Type: "placePost", X: { } x, Y: { } y } => new PlacePost(player, new Vector2(x, y)),
+                { Type: "removePost", Site: { } site } => new RemovePost(player, new SiteId(site)),
+                { Type: "keep", Site: { } site, Keep: { } keep } => new SetKeep(player, new SiteId(site), keep),
+                { Type: "guard", Person: { } person, Site: { } site, Priority: { } priority } =>
+                    new Assign(player, new PersonId(person), new Guard(new SiteId(site)), priority),
                 { Type: "unassign", Person: { } person, Assignment: { } assignment } =>
                     new Unassign(player, new PersonId(person), new AssignmentId(assignment)),
                 _ => null,

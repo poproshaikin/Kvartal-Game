@@ -11,6 +11,7 @@ import type { IView, Viewport } from './view';
 
 const CLICK_RADIUS_PIXELS = 12;
 const ONE_OFF_AMOUNT = 20;
+const MAX_KEEP = 3;
 const NEXT_REACTION = { Give: 'Flee', Flee: 'Fight', Fight: 'Give' } as const;
 
 /**
@@ -23,6 +24,8 @@ export class PersonPanel implements IView {
   private readonly boxShape = new Graphics();
   private box?: Box;
   private selected: number[] = [];
+  // After P the next click places or removes a post.
+  private placing = false;
   private snapshot?: Snapshot;
   // The panel is rebuilt only when its content changes, otherwise clicks on buttons would get lost.
   private shown = '';
@@ -52,6 +55,10 @@ export class PersonPanel implements IView {
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Escape') {
         this.selected = [];
+        this.placing = false;
+        this.render();
+      } else if (e.code === 'KeyP') {
+        this.placing = !this.placing;
         this.render();
       } else if (this.selected.length > 0 && (e.code === 'KeyX' || e.code === 'KeyV')) {
         this.sender.send({ type: e.code === 'KeyX' ? 'run' : 'release', people: this.selected });
@@ -118,6 +125,24 @@ export class PersonPanel implements IView {
 
   private select(x: number, y: number, scale: number) {
     const best = CLICK_RADIUS_PIXELS / scale;
+    const post = this.snapshot?.sites.find((s) => s.keep !== null && Math.hypot(s.x - x, s.y - y) <= best);
+    if (this.placing) {
+      this.placing = false;
+      this.sender.send(post ? { type: 'removePost', site: post.id } : { type: 'placePost', x, y });
+      this.render();
+      return;
+    }
+    // A post: with people selected they are assigned to it, otherwise it changes how many must stay.
+    if (post && this.nearest(this.selected, x, y, best) === undefined) {
+      for (const person of this.selected) {
+        // Below other work, so that a guard still goes for water when it is needed.
+        this.sender.send({ type: 'guard', person, site: post.id, priority: 2 });
+      }
+      if (this.selected.length === 0) {
+        this.sender.send({ type: 'keep', site: post.id, keep: (post.keep! + 1) % (MAX_KEEP + 1) });
+      }
+      return;
+    }
     const previous = this.selected.length === 1 ? this.selected[0] : undefined;
     // With a person selected, clicking a standing cart sends them to take it.
     const vehicle = this.vehicles.freeAt(x, y, best);
@@ -155,6 +180,7 @@ export class PersonPanel implements IView {
     this.element.replaceChildren(
       line(`${uk.selected} ${people.length}`),
       line(uk.orderHint),
+      line(uk.postHint),
       this.button(uk.run, { type: 'run', people }),
       this.button(uk.release, { type: 'release', people }),
       ...reactions,
@@ -163,6 +189,12 @@ export class PersonPanel implements IView {
 
   private render() {
     const snapshot = this.snapshot;
+    if (this.placing) {
+      this.element.hidden = false;
+      if (this.shown !== uk.placingPost) this.element.replaceChildren(line(uk.placingPost));
+      this.shown = uk.placingPost;
+      return;
+    }
     if (snapshot && this.selected.length > 1) {
       this.element.hidden = false;
       this.renderGroup();
@@ -207,6 +239,7 @@ export class PersonPanel implements IView {
       ...offers.map((offer) => this.button(`+ ${offer.text}`, offer.command)),
       ...(pushing ? [this.button(uk.leaveCart, { type: 'leave', person: worker.id })] : [line(uk.takeHint)]),
       line(uk.repairHint),
+      line(uk.postHint),
     );
   }
 
@@ -219,6 +252,7 @@ export class PersonPanel implements IView {
 
   private describe(snapshot: Snapshot, a: WorkerSnapshot['assignments'][number]) {
     if (a.vehicle !== null) return uk.takeCart;
+    if (a.post !== null) return uk.guard;
     if (a.repair !== null) return uk.repair(this.power.nameOf(a.repair));
     const resource = uk.resources[a.resource] ?? a.resource;
     const route = snapshot.routes.find((r) => r.id === a.route);

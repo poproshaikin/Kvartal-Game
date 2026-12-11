@@ -22,6 +22,8 @@ public sealed class Site
     /// <summary>Broken until this is done; null if it never was.</summary>
     public RepairJob? Repair { get; set; }
 
+    public GuardDuty? Guards { get; set; }
+
     /// <summary>Gives light once nothing is left to repair.</summary>
     public PowerSupply? Power { get; set; }
 

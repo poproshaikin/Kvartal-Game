@@ -144,7 +144,7 @@ public sealed class OrderExecutor(
             .ToList();
         foreach (var person in side)
         {
-            if (person.OnThreat == Reaction.Fight && !melee.Scared(person))
+            if ((person.OnThreat == Reaction.Fight || person.Current is Guarding) && !melee.Scared(person))
             {
                 Begin(person, new Fighting(), 1);
             }

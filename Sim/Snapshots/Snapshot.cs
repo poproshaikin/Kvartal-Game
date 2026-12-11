@@ -45,7 +45,10 @@ public sealed record SiteSnapshot(
     // What the repair needs; empty when nothing is left to repair.
     IReadOnlyDictionary<string, double> Needs,
     // The quarters it lights, empty until it works.
-    IReadOnlyList<int> Lit);
+    IReadOnlyList<int> Lit,
+    // Set for the viewer's guard posts: how many are there now and how many must stay.
+    int? Guarding = null,
+    int? Keep = null);
 
 /// <summary>Extra facts about one of the player's own people.</summary>
 public sealed record WorkerSnapshot(
@@ -69,4 +72,5 @@ public sealed record AssignmentSnapshot(
     int? To = null,
     double? Amount = null,
     int? Repair = null,
-    int? Vehicle = null);
+    int? Vehicle = null,
+    int? Post = null);

@@ -144,7 +144,8 @@ public sealed class RobExecutor(
     private void Resist(Person victim)
     {
         var defenders = world.People.Values
-            .Where(p => p.Owner == victim.Owner && p.OnThreat == Reaction.Fight && p.Current is not (Fighting or Moving or Attacking or Intercepting)
+            .Where(p => p.Owner == victim.Owner && (p.OnThreat == Reaction.Fight || p.Current is Guarding)
+                        && p.Current is not (Fighting or Moving or Attacking or Intercepting)
                         && Vector2.Distance(p.Position, victim.Position) <= fight.Support && !melee.Scared(p))
             .ToList();
         foreach (var defender in defenders)
