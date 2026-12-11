@@ -64,6 +64,12 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
 
         var id = new AssignmentId(++world.LastAssignmentId);
         person.Assignments.Add(new Assignment(id, command.Work, command.Priority));
+
+        // New work ends an earlier "stand here".
+        if (person.Current is Moving)
+        {
+            orders.Release([person]);
+        }
     }
 
     private void Remove(Unassign command)
