@@ -12,6 +12,9 @@ public sealed record Haul(RouteId Route, ResourceId Resource) : Work
     public override bool OneOff => false;
 }
 
+/// <summary>One-off: catch up with somebody and take what they carry.</summary>
+public sealed record Rob(PersonId Victim) : Work;
+
 /// <summary>One-off: go to a standing vehicle and take it.</summary>
 public sealed record TakeVehicle(VehicleId Vehicle) : Work;
 

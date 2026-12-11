@@ -149,6 +149,7 @@ public sealed class DeliverExecutor(World world, INavigator navigator, IInfluenc
         return world.Sites.Values
             // What was brought for a repair stays there.
             .Where(s => s.Id != order.To && !s.Broken && s.Stock.Get(order.Resource) > 0
+                && (s.Owner is null || s.Owner == person.Owner)
                 && world.Communities.Values.All(c => c.SupplyPoint != s.Id))
             .MinBy(s => Vector2.DistanceSquared(s.Position, person.Position));
     }

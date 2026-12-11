@@ -37,12 +37,14 @@ public sealed class SnapshotBuilder(
             .ToArray();
 
         var workers = world.People.Values
-            .Where(p => p.Owner is not null)
+            .Where(p => p.Owner == viewer)
             .Select(p => new WorkerSnapshot(
                 p.Id.Value,
                 p.Cargo.Amounts.Values.Sum(),
                 p.Idle,
                 p.Current is Repairing,
+                p.OnThreat,
+                p.Current switch { Threatened => "threatened", Fleeing => "fleeing", _ => null },
                 p.Assignments.Select(Describe).ToArray()))
             .ToArray();
 
@@ -58,7 +60,12 @@ public sealed class SnapshotBuilder(
             .Select(v => new VehicleSnapshot(v.Id.Value, v.Kind, v.Position.X, v.Position.Y, v.Holder?.Value))
             .ToArray();
 
-        return new Snapshot(tick, people, sites, routes, workers, communities, vehicles);
+        var hostiles = world.People.Values
+            .Where(p => p.Owner is { } owner && owner != viewer)
+            .Select(p => p.Id.Value)
+            .ToArray();
+
+        return new Snapshot(tick, people, sites, routes, workers, communities, vehicles, hostiles);
     }
 
     private static bool Untouched(Site site) =>

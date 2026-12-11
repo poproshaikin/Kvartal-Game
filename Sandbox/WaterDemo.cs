@@ -59,6 +59,26 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
             person.Assignments.Add(new Assignment(new AssignmentId(++world.LastAssignmentId), new Haul(route.Id, Water), 1));
             world.People.Add(person.Id, person);
         }
+
+        AddGang(haulers);
+    }
+
+    /// <summary>Two robbers by the neighbours' supply point, on the way of whoever carries there.</summary>
+    private void AddGang(int firstPersonId)
+    {
+        var neighbours = world.Sites[new SiteId(3)].Position;
+        var lair = new Site
+        {
+            Id = new SiteId(5), Kind = "lair", Owner = new PlayerId(2),
+            Position = OnStreet(neighbours + new Vector2(20, -12)),
+        };
+        world.Sites.Add(lair.Id, lair);
+
+        for (var i = 0; i < 2; i++)
+        {
+            var robber = new Person { Id = new PersonId(firstPersonId + i), Position = lair.Position, Owner = lair.Owner };
+            world.People.Add(robber.Id, robber);
+        }
     }
 
     /// <summary>One community next door. Nobody carries to it until ordered to.</summary>

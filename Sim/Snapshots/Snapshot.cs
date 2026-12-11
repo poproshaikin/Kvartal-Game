@@ -10,7 +10,9 @@ public sealed record Snapshot(
     IReadOnlyList<RouteSnapshot> Routes,
     IReadOnlyList<WorkerSnapshot> Workers,
     IReadOnlyList<CommunitySnapshot> Communities,
-    IReadOnlyList<VehicleSnapshot> Vehicles);
+    IReadOnlyList<VehicleSnapshot> Vehicles,
+    // Ids of other players' people.
+    IReadOnlyList<int> Hostiles);
 
 public sealed record VehicleSnapshot(int Id, string Kind, float X, float Y, int? Holder);
 
@@ -47,7 +49,14 @@ public sealed record SiteSnapshot(
 
 /// <summary>Extra facts about one of the player's own people.</summary>
 public sealed record WorkerSnapshot(
-    int Id, double Cargo, IdleReason? Idle, bool Repairing, IReadOnlyList<AssignmentSnapshot> Assignments);
+    int Id,
+    double Cargo,
+    IdleReason? Idle,
+    bool Repairing,
+    Reaction OnThreat,
+    // "threatened" or "fleeing"; null when safe.
+    string? Danger,
+    IReadOnlyList<AssignmentSnapshot> Assignments);
 
 /// <summary>A standing haul has a route; a one-off delivery has a destination and an amount.</summary>
 public sealed record AssignmentSnapshot(

@@ -16,10 +16,15 @@ public sealed class StreetNavigator(StreetGraph graph, IStreetLocator locator, I
             return false;
         }
 
+        // Someone already part way along the first street does not walk back to its start.
+        var points = path.Select(node => graph.Nodes[node].Position).ToList();
+        var passed = points.Count > 1
+                     && Vector2.Distance(person.Position, points[1]) < Vector2.Distance(points[0], points[1]);
+
         person.Path.Clear();
-        foreach (var node in path)
+        foreach (var point in points.Skip(passed ? 1 : 0))
         {
-            person.Path.Enqueue(graph.Nodes[node].Position);
+            person.Path.Enqueue(point);
         }
 
         person.Path.Enqueue(target);

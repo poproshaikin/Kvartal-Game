@@ -11,6 +11,16 @@ public sealed record Delivering(AssignmentId Assignment, SiteId From, SiteId To,
 
 public sealed record Fetching(AssignmentId Assignment, VehicleId Vehicle) : Activity;
 
+/// <param name="Threatening">How long the victim has been held, seconds.</param>
+/// <param name="RepathIn">Seconds until the route to the victim is looked up again.</param>
+public sealed record Robbing(AssignmentId Assignment, PersonId Victim, double Threatening, double RepathIn) : Activity;
+
+/// <summary>Held by a robber.</summary>
+public sealed record Threatened(PersonId By) : Activity;
+
+/// <summary>Running home from a robber.</summary>
+public sealed record Fleeing(PersonId From) : Activity;
+
 /// <param name="From">Where something is being fetched, on the way to it.</param>
 /// <param name="Resource">What is being fetched there.</param>
 public sealed record Repairing(

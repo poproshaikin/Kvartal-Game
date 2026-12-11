@@ -18,6 +18,9 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
             case LeaveVehicle leave:
                 Leave(leave);
                 break;
+            case SetReaction set when Own(set.Player, set.Person) is { } person:
+                person.OnThreat = set.OnThreat;
+                break;
         }
     }
 
@@ -25,7 +28,7 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
     {
         if (Own(command.Player, command.Person) is not { } person
             || command.Priority < 1
-            || !Possible(command.Work))
+            || !Possible(command.Player, command.Work))
         {
             return;
         }
@@ -63,8 +66,10 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
         }
     }
 
-    private bool Possible(Work work) => work switch
+    private bool Possible(PlayerId player, Work work) => work switch
     {
+        // Only strangers who belong to somebody: passers-by are left alone.
+        Rob rob => world.People.TryGetValue(rob.Victim, out var victim) && victim.Owner is { } owner && owner != player,
         TakeVehicle take => world.Vehicles.TryGetValue(take.Vehicle, out var vehicle) && vehicle.Holder is null,
         Haul haul => world.Routes.ContainsKey(haul.Route),
         Deliver order => order.Amount > 0

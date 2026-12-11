@@ -2,6 +2,7 @@ using System.Numerics;
 using Kvartal.Sandbox;
 using Kvartal.Server;
 using Kvartal.Sim;
+using Kvartal.Sim.Brains;
 using Kvartal.Sim.Commands;
 using Kvartal.Sim.Model;
 using Kvartal.Sim.PathFinding;
@@ -69,7 +70,12 @@ IWorkExecutor[] executors =
     new DeliverExecutor(world, navigator, influence, loads),
     new RepairExecutor(world, navigator, influence, loads),
     new TakeVehicleExecutor(world, navigator),
+    new RobExecutor(world, navigator, loads, new RobberyRules(
+        Reach: 3, Alarm: 15, ThreatSeconds: 5, Chase: 150, ChasePace: 1.6f, FleePace: 1.35f)),
+    new EscapeExecutor(world),
 ];
+var handler = new AssignmentCommandHandler(world, executors);
+IBrain[] brains = [new GangBrain(world, handler, new PlayerId(2), new GangRules(Sight: 80, Support: 20, ThinkSeconds: 1))];
 var commands = new CommandQueue();
 var clients = new WebSocketClientHub(new JsonCommandReader(), commands);
 var consumption = new ConsumptionSystem(world, needs);
@@ -88,9 +94,10 @@ builder.Services.AddHostedService(_ => new GameLoop(
     clients,
     commands,
     new GameClock(),
-    new AssignmentCommandHandler(world, executors),
+    handler,
     new SpeedMeter(),
-    areas));
+    areas,
+    brains));
 
 var app = builder.Build();
 app.UseWebSockets();

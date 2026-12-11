@@ -8,7 +8,7 @@ public sealed class JsonCommandReader : ICommandReader
 {
     private sealed record Message(
         string? Type, int? Speed, int? Person, int? Route, string? Resource, int? Priority, int? Assignment,
-        int? From, int? To, double? Amount, int? Site, int? Vehicle);
+        int? From, int? To, double? Amount, int? Site, int? Vehicle, string? Reaction);
 
     public Command? Read(ReadOnlySpan<byte> message, PlayerId player)
     {
@@ -34,6 +34,8 @@ public sealed class JsonCommandReader : ICommandReader
                 { Type: "take", Person: { } person, Vehicle: { } vehicle, Priority: { } priority } =>
                     new Assign(player, new PersonId(person), new TakeVehicle(new VehicleId(vehicle)), priority),
                 { Type: "leave", Person: { } person } => new LeaveVehicle(player, new PersonId(person)),
+                { Type: "reaction", Person: { } person, Reaction: { } name } when Enum.TryParse<Reaction>(name, out var reaction) =>
+                    new SetReaction(player, new PersonId(person), reaction),
                 { Type: "unassign", Person: { } person, Assignment: { } assignment } =>
                     new Unassign(player, new PersonId(person), new AssignmentId(assignment)),
                 _ => null,

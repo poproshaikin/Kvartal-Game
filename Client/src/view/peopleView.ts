@@ -5,9 +5,11 @@ import type { IView, Viewport } from './view';
 
 const TEXTURE_RADIUS = 16;
 
+type Side = 'crowd' | 'worker' | 'hostile';
+
 interface Person {
   sprite: Sprite;
-  worker: boolean;
+  side?: Side;
   fromX: number;
   fromY: number;
   toX: number;
@@ -18,11 +20,10 @@ interface Person {
 export class PeopleView implements IView {
   readonly container = new Container();
   private readonly crowd = new Container();
-  // Our workers are drawn above passers-by.
-  private readonly workers = new Container();
+  // Our workers and hostiles are drawn above passers-by.
+  private readonly notable = new Container();
   private readonly people = new Map<number, Person>();
-  private readonly crowdTexture: Texture;
-  private readonly workerTexture: Texture;
+  private readonly textures: Record<Side, Texture>;
   private receivedAt = 0;
   private interval = 100;
 
@@ -31,9 +32,12 @@ export class PeopleView implements IView {
       new Graphics()
         .circle(0, 0, TEXTURE_RADIUS).fill(theme.people.outline)
         .circle(0, 0, TEXTURE_RADIUS * 0.7).fill(color));
-    this.crowdTexture = dot(theme.people.color);
-    this.workerTexture = dot(theme.people.workerColor);
-    this.container.addChild(this.crowd, this.workers);
+    this.textures = {
+      crowd: dot(theme.people.color),
+      worker: dot(theme.people.workerColor),
+      hostile: dot(theme.people.hostileColor),
+    };
+    this.container.addChild(this.crowd, this.notable);
     source.subscribe((snapshot) => this.receive(snapshot));
   }
 
@@ -47,7 +51,7 @@ export class PeopleView implements IView {
     const size = 2 * Math.max(theme.people.radiusMeters, theme.people.minRadiusPixels / view.scale);
     for (const p of this.people.values()) {
       p.sprite.position.set(p.fromX + (p.toX - p.fromX) * t, p.fromY + (p.toY - p.fromY) * t);
-      p.sprite.setSize(p.worker ? size * theme.people.workerSize : size);
+      p.sprite.setSize(p.side === 'crowd' ? size : size * theme.people.workerSize);
     }
   }
 
@@ -57,23 +61,24 @@ export class PeopleView implements IView {
     this.receivedAt = now;
 
     const workers = new Set(snapshot.workers.map((w) => w.id));
+    const hostiles = new Set(snapshot.hostiles);
     const gone = new Set(this.people.keys());
     for (const [id, x, y] of snapshot.people) {
       gone.delete(id);
-      const worker = workers.has(id);
+      const side: Side = workers.has(id) ? 'worker' : hostiles.has(id) ? 'hostile' : 'crowd';
       let person = this.people.get(id);
       if (!person) {
         const sprite = new Sprite();
         sprite.anchor.set(0.5);
         sprite.position.set(x, y);
-        person = { sprite, worker: !worker, fromX: x, fromY: y, toX: x, toY: y };
+        person = { sprite, fromX: x, fromY: y, toX: x, toY: y };
         this.people.set(id, person);
       }
-      // A new person, or one who got or lost assignments.
-      if (person.worker !== worker) {
-        person.worker = worker;
-        person.sprite.texture = worker ? this.workerTexture : this.crowdTexture;
-        (worker ? this.workers : this.crowd).addChild(person.sprite);
+      // A new person, or one who changed sides.
+      if (person.side !== side) {
+        person.side = side;
+        person.sprite.texture = this.textures[side];
+        (side === 'crowd' ? this.crowd : this.notable).addChild(person.sprite);
       }
       person.fromX = person.sprite.x;
       person.fromY = person.sprite.y;

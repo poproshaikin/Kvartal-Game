@@ -10,7 +10,7 @@ public sealed class MovementSystem(World world) : IMovementSystem
     {
         foreach (var person in world.People.Values)
         {
-            Move(person, person.Speed * dt);
+            Move(person, person.Speed * person.Pace * dt);
         }
     }
 

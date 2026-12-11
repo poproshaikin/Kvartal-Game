@@ -92,6 +92,7 @@ public sealed class RepairExecutor(World world, INavigator navigator, IInfluence
         world.Sites.Values
             // Not what was brought for another repair, and not a community's things without a direct order.
             .Where(s => !s.Broken && s.Stock.Get(resource) > 0
+                && (s.Owner is null || s.Owner == person.Owner)
                 && world.Communities.Values.All(c => c.SupplyPoint != s.Id))
             .MinBy(s => Vector2.DistanceSquared(s.Position, person.Position));
 

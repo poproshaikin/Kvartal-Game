@@ -96,13 +96,19 @@ export class PersonPanel implements IView {
 
     const pushing = this.vehicles.heldBy(worker.id) !== undefined;
 
-    const content = JSON.stringify([worker.id, status, rows, offers, pushing]);
+    const content = JSON.stringify([worker.id, status, rows, offers, pushing, worker.onThreat]);
     if (content === this.shown) return;
     this.shown = content;
 
     this.element.replaceChildren(
       line(title),
       line(status),
+      // Clicking switches between the two.
+      this.button(uk.onThreat[worker.onThreat], {
+        type: 'reaction',
+        person: worker.id,
+        reaction: worker.onThreat === 'Give' ? 'Flee' : 'Give',
+      }),
       ...rows.map((row) => {
         const div = line(row.text);
         div.append(this.button('✕', { type: 'unassign', person: worker.id, assignment: row.id }));
@@ -115,6 +121,7 @@ export class PersonPanel implements IView {
   }
 
   private status(worker: WorkerSnapshot) {
+    if (worker.danger) return uk.danger[worker.danger];
     if (worker.idle) return uk.idle[worker.idle] ?? worker.idle;
     if (worker.repairing) return uk.repairing;
     return worker.cargo > 0 ? `${uk.carries} ${Math.round(worker.cargo)}` : uk.walking;

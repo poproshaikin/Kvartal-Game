@@ -24,6 +24,11 @@ public sealed class Person
     /// <summary>Why there is nothing to do; null while busy.</summary>
     public IdleReason? Idle { get; set; }
 
+    /// <summary>Times the walking speed: above 1 while running.</summary>
+    public float Pace { get; set; } = 1;
+
+    public Reaction OnThreat { get; set; } = Reaction.Give;
+
     public Stock Cargo { get; } = new();
     /// <summary>What these hands can carry; a cart will change it.</summary>
     public CarryLimit Limit { get; set; } = new(40, 20);

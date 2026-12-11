@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Kvartal.Sandbox;
 using Kvartal.Sim;
+using Kvartal.Sim.Brains;
 using Kvartal.Sim.Commands;
 using Kvartal.Sim.Snapshots;
 
@@ -17,7 +18,8 @@ public sealed class GameLoop(
     IGameClock clock,
     ICommandHandler handler,
     ISpeedMeter meter,
-    IAreaPublisher areas) : BackgroundService
+    IAreaPublisher areas,
+    IReadOnlyList<IBrain> brains) : BackgroundService
 {
     private static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(100);
 
@@ -58,6 +60,12 @@ public sealed class GameLoop(
         while (done < steps && Stopwatch.GetElapsedTime(start) < Budget)
         {
             wander.Step();
+            // Computer players give their commands before the world moves, as the human one does.
+            foreach (var brain in brains)
+            {
+                brain.Think(dt);
+            }
+
             simulation.Step(dt);
             done++;
         }
