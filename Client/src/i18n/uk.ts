@@ -26,6 +26,7 @@ export const uk = {
     moving: 'іде за наказом',
     holding: 'чекає наказу',
     attacking: 'нападає!',
+    intercepting: 'перехоплює!',
   },
   selected: 'вибрано',
   run: 'тікати (X)',

@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Kvartal.Sim.Model;
 
 /// <summary>What a person is doing right now.</summary>
@@ -26,6 +28,11 @@ public sealed record Moving : Activity;
 
 /// <summary>Ordered to beat somebody. Neither fear nor habit interferes.</summary>
 public sealed record Attacking(PersonId Target) : Activity;
+
+/// <summary>Went on their own after a robber they noticed.</summary>
+/// <param name="Post">Where to return.</param>
+/// <param name="Holding">Was waiting under orders and goes back to that.</param>
+public sealed record Intercepting(PersonId Target, Vector2 Post, bool Holding) : Activity;
 
 /// <summary>Beating off whoever is robbing or attacking nearby.</summary>
 public sealed record Fighting : Activity;

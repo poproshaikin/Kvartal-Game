@@ -37,6 +37,9 @@ public sealed class Person
     /// <summary>Badly hurt: slow, runs from fights and goes home to lie down.</summary>
     public bool Wounded => Health < FullHealth / 2;
 
+    /// <summary>Whose things are being carried off, if any were taken by force.</summary>
+    public PlayerId? Looted { get; set; }
+
     /// <summary>Seconds until the next strike.</summary>
     public double StrikeIn { get; set; }
 

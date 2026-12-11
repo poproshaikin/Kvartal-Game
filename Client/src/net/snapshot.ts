@@ -26,7 +26,7 @@ export interface WorkerSnapshot {
   idle: string | null;
   repairing: boolean;
   onThreat: Reaction;
-  danger: 'threatened' | 'fleeing' | 'fighting' | 'recovering' | 'moving' | 'holding' | 'attacking' | null;
+  danger: 'threatened' | 'fleeing' | 'fighting' | 'recovering' | 'moving' | 'holding' | 'attacking' | 'intercepting' | null;
   health: number;
   assignments: { id: number; priority: number; resource: string; route: number | null; from: number | null; to: number | null; amount: number | null; repair: number | null; vehicle: number | null }[];
 }

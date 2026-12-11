@@ -69,9 +69,11 @@ var fight = new MeleeRules(Reach: 3, Damage: 16, Interval: 1, HitChance: 0.7, Su
 var bases = new Bases(world);
 var melee = new Melee(world, fight, random);
 var orders = new OrderExecutor(world, navigator, bases, melee, robbery, fight);
+var guard = new GuardSystem(world, navigator, loads, bases, melee, orders, robbery, fight);
 IWorkExecutor[] executors =
 [
     orders,
+    guard,
     new HaulExecutor(world, navigator, influence, loads),
     new DeliverExecutor(world, navigator, influence, loads),
     new RepairExecutor(world, navigator, influence, loads),
@@ -91,6 +93,7 @@ builder.Services.AddHostedService(_ => new GameLoop(
     wander,
     new Simulation(
         new HealthSystem(world, navigator, bases),
+        guard,
         new WorkSystem(world, executors),
         new MovementSystem(world),
         new VehicleSystem(world),

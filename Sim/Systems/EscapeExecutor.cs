@@ -59,7 +59,7 @@ public sealed class EscapeExecutor(
     private void Fight(Person person, float dt)
     {
         var enemy = world.People.Values
-            .Where(p => p.Current is Robbing or Attacking && p.Owner != person.Owner
+            .Where(p => p.Current is Robbing or Attacking or Intercepting && p.Owner != person.Owner
                         && Vector2.Distance(p.Position, person.Position) <= fight.Support)
             .MinBy(p => Vector2.DistanceSquared(p.Position, person.Position));
         if (enemy is null)
@@ -89,6 +89,7 @@ public sealed class EscapeExecutor(
         {
             Robbing robbing => robbing.Victim == victim.Id,
             Attacking attacking => attacking.Target == victim.Id,
+            Intercepting intercepting => intercepting.Target == victim.Id,
             _ => false,
         };
 

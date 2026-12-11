@@ -14,6 +14,9 @@ public interface IOrders
     void RunAway(IReadOnlyList<Person> people);
 
     void Release(IReadOnlyList<Person> people);
+
+    /// <summary>Somebody is going for this one: they and theirs nearby fight back or run.</summary>
+    void Alarm(Person target);
 }
 
 /// <summary>Gives direct orders and carries them out.</summary>
@@ -74,7 +77,7 @@ public sealed class OrderExecutor(
 
     public void Release(IReadOnlyList<Person> people)
     {
-        foreach (var person in people.Where(p => p.Current is Moving or Attacking))
+        foreach (var person in people.Where(p => p.Current is Moving or Attacking or Intercepting))
         {
             person.Path.Clear();
             person.Pace = 1;
@@ -132,12 +135,11 @@ public sealed class OrderExecutor(
         person.Current = activity;
     }
 
-    // The attacked one and their people nearby fight back if they would and dare, otherwise run.
-    private void Alarm(Person target)
+    public void Alarm(Person target)
     {
         var side = world.People.Values
             .Where(p => p.Owner == target.Owner
-                        && p.Current is not (Fighting or Attacking or Moving or Fleeing or Robbing or Recovering or Threatened)
+                        && p.Current is not (Fighting or Attacking or Intercepting or Moving or Fleeing or Robbing or Recovering or Threatened)
                         && Vector2.Distance(p.Position, target.Position) <= fight.Support)
             .ToList();
         foreach (var person in side)

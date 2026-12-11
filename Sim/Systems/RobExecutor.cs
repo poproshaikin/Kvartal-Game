@@ -60,7 +60,7 @@ public sealed class RobExecutor(
 
         // Whoever fights back is dealt with first.
         var opponent = world.People.Values
-            .Where(p => p.Current is Fighting or Attacking && p.Owner != robber.Owner
+            .Where(p => p.Current is Fighting or Attacking or Intercepting && p.Owner != robber.Owner
                         && Vector2.Distance(p.Position, robber.Position) <= fight.Support)
             .MinBy(p => Vector2.DistanceSquared(p.Position, robber.Position));
         if (opponent is not null)
@@ -144,7 +144,7 @@ public sealed class RobExecutor(
     private void Resist(Person victim)
     {
         var defenders = world.People.Values
-            .Where(p => p.Owner == victim.Owner && p.OnThreat == Reaction.Fight && p.Current is not (Fighting or Moving or Attacking)
+            .Where(p => p.Owner == victim.Owner && p.OnThreat == Reaction.Fight && p.Current is not (Fighting or Moving or Attacking or Intercepting)
                         && Vector2.Distance(p.Position, victim.Position) <= fight.Support && !melee.Scared(p))
             .ToList();
         foreach (var defender in defenders)
@@ -199,6 +199,7 @@ public sealed class RobExecutor(
             }
 
             robber.Cargo.Add(taken);
+            robber.Looted = victim.Owner;
             if (lair is not null)
             {
                 // The loot is carried home like any other delivery.

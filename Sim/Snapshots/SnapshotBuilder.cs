@@ -52,6 +52,7 @@ public sealed class SnapshotBuilder(
                     Recovering => "recovering",
                     Moving => p.Path.Count > 0 ? "moving" : "holding",
                     Attacking => "attacking",
+                    Intercepting => "intercepting",
                     _ => null,
                 },
                 Math.Max(0, p.Health),
