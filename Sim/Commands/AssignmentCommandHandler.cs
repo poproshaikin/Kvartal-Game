@@ -3,7 +3,8 @@ using Kvartal.Sim.Systems;
 
 namespace Kvartal.Sim.Commands;
 
-public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExecutor> executors) : ICommandHandler
+public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExecutor> executors, IOrders orders)
+    : ICommandHandler
 {
     public void Handle(Command command)
     {
@@ -20,6 +21,19 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
                 break;
             case SetReaction set when Own(set.Player, set.Person) is { } person:
                 person.OnThreat = set.OnThreat;
+                break;
+            case MoveTo move:
+                orders.MoveTo(Own(move.Player, move.People), move.Point);
+                break;
+            case Attack attack when world.People.TryGetValue(attack.Target, out var target)
+                                    && target.Owner is { } owner && owner != attack.Player:
+                orders.Attack(Own(attack.Player, attack.People), target);
+                break;
+            case RunAway run:
+                orders.RunAway(Own(run.Player, run.People));
+                break;
+            case Release release:
+                orders.Release(Own(release.Player, release.People));
                 break;
         }
     }
@@ -79,6 +93,9 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
         Repair repair => world.Sites.TryGetValue(repair.Site, out var site) && site.Broken,
         _ => false,
     };
+
+    private List<Person> Own(PlayerId player, IReadOnlyList<PersonId> ids) =>
+        ids.Select(id => Own(player, id)).OfType<Person>().ToList();
 
     private Person? Own(PlayerId player, PersonId id) =>
         world.People.TryGetValue(id, out var person) && person.Owner == player ? person : null;

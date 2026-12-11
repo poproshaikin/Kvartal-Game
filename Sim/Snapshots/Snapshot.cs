@@ -54,7 +54,7 @@ public sealed record WorkerSnapshot(
     IdleReason? Idle,
     bool Repairing,
     Reaction OnThreat,
-    // "threatened", "fleeing", "fighting" or "recovering"; null when safe.
+    // "threatened", "fleeing", "fighting", "recovering", "moving", "holding" or "attacking"; null when at ease.
     string? Danger,
     double Health,
     IReadOnlyList<AssignmentSnapshot> Assignments);

@@ -68,8 +68,10 @@ var robbery = new RobberyRules(Reach: 3, Alarm: 15, ThreatSeconds: 5, Chase: 150
 var fight = new MeleeRules(Reach: 3, Damage: 16, Interval: 1, HitChance: 0.7, Support: 20);
 var bases = new Bases(world);
 var melee = new Melee(world, fight, random);
+var orders = new OrderExecutor(world, navigator, bases, melee, robbery, fight);
 IWorkExecutor[] executors =
 [
+    orders,
     new HaulExecutor(world, navigator, influence, loads),
     new DeliverExecutor(world, navigator, influence, loads),
     new RepairExecutor(world, navigator, influence, loads),
@@ -77,7 +79,7 @@ IWorkExecutor[] executors =
     new RobExecutor(world, navigator, loads, bases, melee, robbery, fight),
     new EscapeExecutor(world, navigator, bases, melee, robbery, fight),
 ];
-var handler = new AssignmentCommandHandler(world, executors);
+var handler = new AssignmentCommandHandler(world, executors, orders);
 IBrain[] brains =
 [
     new GangBrain(world, handler, bases, new PlayerId(2), new GangRules(Sight: 80, Support: fight.Support, ThinkSeconds: 1)),

@@ -77,6 +77,7 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
         for (var i = 0; i < 3; i++)
         {
             var robber = new Person { Id = new PersonId(firstPersonId + i), Position = lair.Position, Owner = lair.Owner };
+            robber.OnThreat = Reaction.Fight;
             world.People.Add(robber.Id, robber);
         }
     }

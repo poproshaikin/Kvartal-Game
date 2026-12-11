@@ -12,8 +12,7 @@ public sealed record Delivering(AssignmentId Assignment, SiteId From, SiteId To,
 public sealed record Fetching(AssignmentId Assignment, VehicleId Vehicle) : Activity;
 
 /// <param name="Threatening">How long the victim has been held, seconds.</param>
-/// <param name="RepathIn">Seconds until the route to the victim is looked up again.</param>
-public sealed record Robbing(AssignmentId Assignment, PersonId Victim, double Threatening, double RepathIn) : Activity;
+public sealed record Robbing(AssignmentId Assignment, PersonId Victim, double Threatening) : Activity;
 
 /// <summary>Held by a robber.</summary>
 public sealed record Threatened(PersonId By) : Activity;
@@ -22,7 +21,13 @@ public sealed record Threatened(PersonId By) : Activity;
 /// <param name="From">Stops as soon as this one gives up; null runs all the way.</param>
 public sealed record Fleeing(PersonId? From) : Activity;
 
-/// <summary>Beating off whoever is robbing nearby.</summary>
+/// <summary>Ordered somewhere: walks there and stays until released.</summary>
+public sealed record Moving : Activity;
+
+/// <summary>Ordered to beat somebody. Neither fear nor habit interferes.</summary>
+public sealed record Attacking(PersonId Target) : Activity;
+
+/// <summary>Beating off whoever is robbing or attacking nearby.</summary>
 public sealed record Fighting : Activity;
 
 /// <summary>Badly hurt: goes home and stays until healed.</summary>

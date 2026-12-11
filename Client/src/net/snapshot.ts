@@ -26,7 +26,7 @@ export interface WorkerSnapshot {
   idle: string | null;
   repairing: boolean;
   onThreat: Reaction;
-  danger: 'threatened' | 'fleeing' | 'fighting' | 'recovering' | null;
+  danger: 'threatened' | 'fleeing' | 'fighting' | 'recovering' | 'moving' | 'holding' | 'attacking' | null;
   health: number;
   assignments: { id: number; priority: number; resource: string; route: number | null; from: number | null; to: number | null; amount: number | null; repair: number | null; vehicle: number | null }[];
 }
@@ -77,6 +77,9 @@ export type Command =
   | { type: 'take'; person: number; vehicle: number; priority: number }
   | { type: 'leave'; person: number }
   | { type: 'reaction'; person: number; reaction: Reaction }
+  | { type: 'move'; people: number[]; x: number; y: number }
+  | { type: 'attack'; people: number[]; target: number }
+  | { type: 'run' | 'release'; people: number[] }
   | { type: 'unassign'; person: number; assignment: number };
 
 export interface ICommandSender {

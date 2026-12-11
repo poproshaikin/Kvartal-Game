@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Text.Json;
 using Kvartal.Sim.Commands;
 using Kvartal.Sim.Model;
@@ -8,7 +9,8 @@ public sealed class JsonCommandReader : ICommandReader
 {
     private sealed record Message(
         string? Type, int? Speed, int? Person, int? Route, string? Resource, int? Priority, int? Assignment,
-        int? From, int? To, double? Amount, int? Site, int? Vehicle, string? Reaction);
+        int? From, int? To, double? Amount, int? Site, int? Vehicle, string? Reaction,
+        int[]? People, float? X, float? Y, int? Target);
 
     public Command? Read(ReadOnlySpan<byte> message, PlayerId player)
     {
@@ -36,6 +38,11 @@ public sealed class JsonCommandReader : ICommandReader
                 { Type: "leave", Person: { } person } => new LeaveVehicle(player, new PersonId(person)),
                 { Type: "reaction", Person: { } person, Reaction: { } name } when Enum.TryParse<Reaction>(name, out var reaction) =>
                     new SetReaction(player, new PersonId(person), reaction),
+                { Type: "move", People: { } people, X: { } x, Y: { } y } => new MoveTo(player, Ids(people), new Vector2(x, y)),
+                { Type: "attack", People: { } people, Target: { } target } =>
+                    new Attack(player, Ids(people), new PersonId(target)),
+                { Type: "run", People: { } people } => new RunAway(player, Ids(people)),
+                { Type: "release", People: { } people } => new Release(player, Ids(people)),
                 { Type: "unassign", Person: { } person, Assignment: { } assignment } =>
                     new Unassign(player, new PersonId(person), new AssignmentId(assignment)),
                 _ => null,
@@ -46,4 +53,6 @@ public sealed class JsonCommandReader : ICommandReader
             return null;
         }
     }
+
+    private static PersonId[] Ids(int[] people) => people.Select(id => new PersonId(id)).ToArray();
 }

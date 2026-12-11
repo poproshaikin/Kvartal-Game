@@ -18,7 +18,6 @@ public sealed class RobExecutor(
     MeleeRules fight) : IWorkExecutor
 {
     private const double Negligible = 1e-6;
-    private const double RepathSeconds = 5;
     private const float StraightAt = 30;
 
     public bool Handles(Work work) => work is Rob;
@@ -46,7 +45,7 @@ public sealed class RobExecutor(
         }
 
         person.Pace = rules.ChasePace;
-        person.Current = new Robbing(assignment.Id, victimId, 0, RepathSeconds);
+        person.Current = new Robbing(assignment.Id, victimId, 0);
         return null;
     }
 
@@ -61,7 +60,7 @@ public sealed class RobExecutor(
 
         // Whoever fights back is dealt with first.
         var opponent = world.People.Values
-            .Where(p => p.Current is Fighting && p.Owner != robber.Owner
+            .Where(p => p.Current is Fighting or Attacking && p.Owner != robber.Owner
                         && Vector2.Distance(p.Position, robber.Position) <= fight.Support)
             .MinBy(p => Vector2.DistanceSquared(p.Position, robber.Position));
         if (opponent is not null)
@@ -85,32 +84,33 @@ public sealed class RobExecutor(
 
         var wantsToRun = victim.OnThreat == Reaction.Flee
                          || (victim.OnThreat == Reaction.Fight && melee.Scared(victim));
-        if (distance <= rules.Alarm && wantsToRun && victim.Current is not (Fleeing or Threatened or Recovering))
+        if (distance <= rules.Alarm && wantsToRun && victim.Current is not (Fleeing or Threatened or Recovering or Moving))
         {
             Run(victim, robber);
         }
 
         if (distance > rules.Reach)
         {
-            var left = robbing.RepathIn - dt;
             if (distance <= StraightAt)
             {
                 // Close enough to leave the streets and go right at them.
                 robber.Path.Clear();
                 robber.Path.Enqueue(victim.Position);
             }
-            else if (left <= 0)
+            // A new route only when they have left where this one leads: searching all the time
+            // sends the walker back and forth between street nodes.
+            else if (robber.Path.Count == 0 || Vector2.Distance(robber.Path.Last(), victim.Position) > StraightAt)
             {
                 navigator.TrySend(robber, victim.Position);
-                left = RepathSeconds;
             }
 
-            robber.Current = robbing with { Threatening = 0, RepathIn = left };
+            robber.Current = robbing with { Threatening = 0 };
             return;
         }
 
         robber.Path.Clear();
-        if (victim.Current is not Threatened)
+        // Someone under orders keeps to them: loses the load, but is not stopped.
+        if (victim.Current is not (Threatened or Moving))
         {
             Stop(victim, new Threatened(robber.Id));
         }
@@ -144,7 +144,7 @@ public sealed class RobExecutor(
     private void Resist(Person victim)
     {
         var defenders = world.People.Values
-            .Where(p => p.Owner == victim.Owner && p.OnThreat == Reaction.Fight && p.Current is not Fighting
+            .Where(p => p.Owner == victim.Owner && p.OnThreat == Reaction.Fight && p.Current is not (Fighting or Moving or Attacking)
                         && Vector2.Distance(p.Position, victim.Position) <= fight.Support && !melee.Scared(p))
             .ToList();
         foreach (var defender in defenders)

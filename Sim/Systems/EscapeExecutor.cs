@@ -59,7 +59,7 @@ public sealed class EscapeExecutor(
     private void Fight(Person person, float dt)
     {
         var enemy = world.People.Values
-            .Where(p => p.Current is Robbing && p.Owner != person.Owner
+            .Where(p => p.Current is Robbing or Attacking && p.Owner != person.Owner
                         && Vector2.Distance(p.Position, person.Position) <= fight.Support)
             .MinBy(p => Vector2.DistanceSquared(p.Position, person.Position));
         if (enemy is null)
@@ -83,9 +83,14 @@ public sealed class EscapeExecutor(
         }
     }
 
-    private bool StillAfter(PersonId robber, Person victim) =>
-        world.People.TryGetValue(robber, out var other)
-        && other.Current is Robbing robbing && robbing.Victim == victim.Id;
+    private bool StillAfter(PersonId pursuer, Person victim) =>
+        world.People.TryGetValue(pursuer, out var other)
+        && other.Current switch
+        {
+            Robbing robbing => robbing.Victim == victim.Id,
+            Attacking attacking => attacking.Target == victim.Id,
+            _ => false,
+        };
 
     private static void Calm(Person person)
     {
