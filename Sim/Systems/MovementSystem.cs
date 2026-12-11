@@ -10,7 +10,8 @@ public sealed class MovementSystem(World world) : IMovementSystem
     {
         foreach (var person in world.People.Values)
         {
-            Move(person, person.Speed * person.Pace * dt);
+            // The badly hurt limp.
+            Move(person, person.Speed * person.Pace * (person.Wounded ? 0.6f : 1) * dt);
         }
     }
 

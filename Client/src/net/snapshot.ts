@@ -26,7 +26,8 @@ export interface WorkerSnapshot {
   idle: string | null;
   repairing: boolean;
   onThreat: Reaction;
-  danger: 'threatened' | 'fleeing' | null;
+  danger: 'threatened' | 'fleeing' | 'fighting' | 'recovering' | null;
+  health: number;
   assignments: { id: number; priority: number; resource: string; route: number | null; from: number | null; to: number | null; amount: number | null; repair: number | null; vehicle: number | null }[];
 }
 
@@ -45,7 +46,7 @@ export interface Snapshot {
   hostiles: number[];
 }
 
-export type Reaction = 'Give' | 'Flee';
+export type Reaction = 'Give' | 'Flee' | 'Fight';
 
 export interface VehicleSnapshot {
   id: number;

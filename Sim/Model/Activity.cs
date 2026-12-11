@@ -18,8 +18,15 @@ public sealed record Robbing(AssignmentId Assignment, PersonId Victim, double Th
 /// <summary>Held by a robber.</summary>
 public sealed record Threatened(PersonId By) : Activity;
 
-/// <summary>Running home from a robber.</summary>
-public sealed record Fleeing(PersonId From) : Activity;
+/// <summary>Running home.</summary>
+/// <param name="From">Stops as soon as this one gives up; null runs all the way.</param>
+public sealed record Fleeing(PersonId? From) : Activity;
+
+/// <summary>Beating off whoever is robbing nearby.</summary>
+public sealed record Fighting : Activity;
+
+/// <summary>Badly hurt: goes home and stays until healed.</summary>
+public sealed record Recovering : Activity;
 
 /// <param name="From">Where something is being fetched, on the way to it.</param>
 /// <param name="Resource">What is being fetched there.</param>

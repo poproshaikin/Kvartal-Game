@@ -4,6 +4,7 @@ namespace Kvartal.Sim;
 
 /// <summary>One world step: systems are called here, in order.</summary>
 public sealed class Simulation(
+    IHealthSystem health,
     IWorkSystem work,
     IMovementSystem movement,
     IVehicleSystem vehicles,
@@ -14,6 +15,7 @@ public sealed class Simulation(
     /// <param name="dt">Game seconds.</param>
     public void Step(float dt)
     {
+        health.Step(dt);
         work.Step(dt);
         movement.Step(dt);
         vehicles.Step();

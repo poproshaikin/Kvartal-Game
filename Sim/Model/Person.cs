@@ -29,6 +29,17 @@ public sealed class Person
 
     public Reaction OnThreat { get; set; } = Reaction.Give;
 
+    public const double FullHealth = 100;
+
+    /// <summary>Zero is death.</summary>
+    public double Health { get; set; } = FullHealth;
+
+    /// <summary>Badly hurt: slow, runs from fights and goes home to lie down.</summary>
+    public bool Wounded => Health < FullHealth / 2;
+
+    /// <summary>Seconds until the next strike.</summary>
+    public double StrikeIn { get; set; }
+
     public Stock Cargo { get; } = new();
     /// <summary>What these hands can carry; a cart will change it.</summary>
     public CarryLimit Limit { get; set; } = new(40, 20);

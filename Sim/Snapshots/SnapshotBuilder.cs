@@ -44,7 +44,15 @@ public sealed class SnapshotBuilder(
                 p.Idle,
                 p.Current is Repairing,
                 p.OnThreat,
-                p.Current switch { Threatened => "threatened", Fleeing => "fleeing", _ => null },
+                p.Current switch
+                {
+                    Threatened => "threatened",
+                    Fleeing => "fleeing",
+                    Fighting => "fighting",
+                    Recovering => "recovering",
+                    _ => null,
+                },
+                Math.Max(0, p.Health),
                 p.Assignments.Select(Describe).ToArray()))
             .ToArray();
 

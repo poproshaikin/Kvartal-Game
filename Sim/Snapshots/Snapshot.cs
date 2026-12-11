@@ -54,8 +54,9 @@ public sealed record WorkerSnapshot(
     IdleReason? Idle,
     bool Repairing,
     Reaction OnThreat,
-    // "threatened" or "fleeing"; null when safe.
+    // "threatened", "fleeing", "fighting" or "recovering"; null when safe.
     string? Danger,
+    double Health,
     IReadOnlyList<AssignmentSnapshot> Assignments);
 
 /// <summary>A standing haul has a route; a one-off delivery has a destination and an amount.</summary>

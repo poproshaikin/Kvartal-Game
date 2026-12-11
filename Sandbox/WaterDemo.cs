@@ -63,7 +63,7 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
         AddGang(haulers);
     }
 
-    /// <summary>Two robbers by the neighbours' supply point, on the way of whoever carries there.</summary>
+    /// <summary>Three robbers by the neighbours' supply point, on the way of whoever carries there.</summary>
     private void AddGang(int firstPersonId)
     {
         var neighbours = world.Sites[new SiteId(3)].Position;
@@ -74,7 +74,7 @@ public sealed class WaterDemo(World world, StreetGraph graph) : IWaterDemo
         };
         world.Sites.Add(lair.Id, lair);
 
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < 3; i++)
         {
             var robber = new Person { Id = new PersonId(firstPersonId + i), Position = lair.Position, Owner = lair.Owner };
             world.People.Add(robber.Id, robber);

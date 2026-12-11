@@ -11,6 +11,7 @@ import type { IView, Viewport } from './view';
 
 const CLICK_RADIUS_PIXELS = 12;
 const ONE_OFF_AMOUNT = 20;
+const NEXT_REACTION = { Give: 'Flee', Flee: 'Fight', Fight: 'Give' } as const;
 
 /** Click one of your people to see and change their assignments. Also draws the selection ring. */
 export class PersonPanel implements IView {
@@ -89,25 +90,25 @@ export class PersonPanel implements IView {
     }
 
     const worker = snapshot.workers[index];
-    const title = `${uk.worker} ${index + 1}`;
+    const title = `${uk.worker} ${index + 1}, ${uk.health} ${Math.ceil(worker.health)}`;
     const status = this.status(worker);
     const rows = worker.assignments.map((a) => ({ id: a.id, text: this.describe(snapshot, a) }));
     const offers = this.offers(snapshot, worker.id);
 
     const pushing = this.vehicles.heldBy(worker.id) !== undefined;
 
-    const content = JSON.stringify([worker.id, status, rows, offers, pushing, worker.onThreat]);
+    const content = JSON.stringify([worker.id, title, status, rows, offers, pushing, worker.onThreat]);
     if (content === this.shown) return;
     this.shown = content;
 
     this.element.replaceChildren(
       line(title),
       line(status),
-      // Clicking switches between the two.
+      // Clicking goes round the choices.
       this.button(uk.onThreat[worker.onThreat], {
         type: 'reaction',
         person: worker.id,
-        reaction: worker.onThreat === 'Give' ? 'Flee' : 'Give',
+        reaction: NEXT_REACTION[worker.onThreat],
       }),
       ...rows.map((row) => {
         const div = line(row.text);
@@ -165,6 +166,18 @@ export class PersonPanel implements IView {
         offers.push({
           text: uk.take(uk.resources[resource] ?? resource, ONE_OFF_AMOUNT, nameOf(point), nameOf(home)),
           command: { type: 'deliver', person, from: point.id, to: home.id, resource, amount: ONE_OFF_AMOUNT, priority: 1 },
+        });
+      }
+    }
+    // Taking back from a lair, or off a body.
+    for (const site of snapshot.sites) {
+      if (!home || (site.kind !== 'lair' && site.kind !== 'body')) continue;
+      for (const [resource, amount] of Object.entries(site.stock)) {
+        if (amount < 1) continue;
+        const portion = Math.min(ONE_OFF_AMOUNT, Math.floor(amount));
+        offers.push({
+          text: uk.take(uk.resources[resource] ?? resource, portion, nameOf(site), nameOf(home)),
+          command: { type: 'deliver', person, from: site.id, to: home.id, resource, amount: portion, priority: 1 },
         });
       }
     }

@@ -64,24 +64,31 @@ var areas = new JsonAreaPublisher(world, new SupplyAreaBuilder(
 ResourceAmount[] needs = [new ResourceAmount(WaterDemo.Water, 10)];
 var influence = new InfluenceSystem(world, needs);
 var loads = new LoadCalculator(world);
+var robbery = new RobberyRules(Reach: 3, Alarm: 15, ThreatSeconds: 5, Chase: 150, ChasePace: 1.6f, FleePace: 1.35f);
+var fight = new MeleeRules(Reach: 3, Damage: 16, Interval: 1, HitChance: 0.7, Support: 20);
+var bases = new Bases(world);
+var melee = new Melee(world, fight, random);
 IWorkExecutor[] executors =
 [
     new HaulExecutor(world, navigator, influence, loads),
     new DeliverExecutor(world, navigator, influence, loads),
     new RepairExecutor(world, navigator, influence, loads),
     new TakeVehicleExecutor(world, navigator),
-    new RobExecutor(world, navigator, loads, new RobberyRules(
-        Reach: 3, Alarm: 15, ThreatSeconds: 5, Chase: 150, ChasePace: 1.6f, FleePace: 1.35f)),
-    new EscapeExecutor(world),
+    new RobExecutor(world, navigator, loads, bases, melee, robbery, fight),
+    new EscapeExecutor(world, navigator, bases, melee, robbery, fight),
 ];
 var handler = new AssignmentCommandHandler(world, executors);
-IBrain[] brains = [new GangBrain(world, handler, new PlayerId(2), new GangRules(Sight: 80, Support: 20, ThinkSeconds: 1))];
+IBrain[] brains =
+[
+    new GangBrain(world, handler, bases, new PlayerId(2), new GangRules(Sight: 80, Support: fight.Support, ThinkSeconds: 1)),
+];
 var commands = new CommandQueue();
 var clients = new WebSocketClientHub(new JsonCommandReader(), commands);
 var consumption = new ConsumptionSystem(world, needs);
 builder.Services.AddHostedService(_ => new GameLoop(
     wander,
     new Simulation(
+        new HealthSystem(world, navigator, bases),
         new WorkSystem(world, executors),
         new MovementSystem(world),
         new VehicleSystem(world),

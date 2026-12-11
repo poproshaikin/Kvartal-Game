@@ -5,17 +5,21 @@ using Kvartal.Sim.PathFinding;
 namespace Kvartal.Sim.Systems;
 
 /// <summary>
-/// Catching up, threatening, taking. The victim reacts as told: stands and gives, or runs home with the load.
+/// Catching up, threatening, taking. The victim reacts as told: gives, runs home, or fights together with
+/// whoever stands by.
 /// </summary>
-public sealed class RobExecutor(World world, INavigator navigator, ILoadCalculator loads, RobberyRules rules)
-    : IWorkExecutor
+public sealed class RobExecutor(
+    World world,
+    INavigator navigator,
+    ILoadCalculator loads,
+    IBases bases,
+    IMelee melee,
+    RobberyRules rules,
+    MeleeRules fight) : IWorkExecutor
 {
     private const double Negligible = 1e-6;
     private const double RepathSeconds = 5;
     private const float StraightAt = 30;
-
-    // Whoever got this close to their headquarters is safe.
-    private const float Refuge = 10;
 
     public bool Handles(Work work) => work is Rob;
 
@@ -49,6 +53,23 @@ public sealed class RobExecutor(World world, INavigator navigator, ILoadCalculat
     public void Step(Person robber, float dt)
     {
         var robbing = (Robbing)robber.Current!;
+        if (melee.Scared(robber))
+        {
+            Retreat(robber, robbing);
+            return;
+        }
+
+        // Whoever fights back is dealt with first.
+        var opponent = world.People.Values
+            .Where(p => p.Current is Fighting && p.Owner != robber.Owner
+                        && Vector2.Distance(p.Position, robber.Position) <= fight.Support)
+            .MinBy(p => Vector2.DistanceSquared(p.Position, robber.Position));
+        if (opponent is not null)
+        {
+            melee.Attack(robber, opponent, dt);
+            return;
+        }
+
         if (!world.People.TryGetValue(robbing.Victim, out var victim) || !Worth(victim))
         {
             GiveUp(robber, robbing);
@@ -62,7 +83,9 @@ public sealed class RobExecutor(World world, INavigator navigator, ILoadCalculat
             return;
         }
 
-        if (distance <= rules.Alarm && victim.OnThreat == Reaction.Flee && victim.Current is not (Fleeing or Threatened))
+        var wantsToRun = victim.OnThreat == Reaction.Flee
+                         || (victim.OnThreat == Reaction.Fight && melee.Scared(victim));
+        if (distance <= rules.Alarm && wantsToRun && victim.Current is not (Fleeing or Threatened or Recovering))
         {
             Run(victim, robber);
         }
@@ -99,6 +122,12 @@ public sealed class RobExecutor(World world, INavigator navigator, ILoadCalculat
             return;
         }
 
+        Resist(victim);
+        if (victim.Current is Fighting)
+        {
+            return;
+        }
+
         Take(robber, victim);
         Finish(robber, robbing);
     }
@@ -111,18 +140,25 @@ public sealed class RobExecutor(World world, INavigator navigator, ILoadCalculat
         }
     }
 
-    /// <summary>Something to take, and not yet safe at home.</summary>
-    private bool Worth(Person victim) =>
-        victim.Cargo.Amounts.Values.Sum() > Negligible
-        && (Home(victim) is not { } home || Vector2.Distance(victim.Position, home.Position) > Refuge);
+    /// <summary>The threat is over: those who were told to fight, and dare to, start.</summary>
+    private void Resist(Person victim)
+    {
+        var defenders = world.People.Values
+            .Where(p => p.Owner == victim.Owner && p.OnThreat == Reaction.Fight && p.Current is not Fighting
+                        && Vector2.Distance(p.Position, victim.Position) <= fight.Support && !melee.Scared(p))
+            .ToList();
+        foreach (var defender in defenders)
+        {
+            Stop(defender, new Fighting());
+        }
+    }
 
-    private Site? Home(Person person) => world.Sites.Values
-        .Where(s => s.IsHeadquarters && s.Owner == person.Owner)
-        .MinBy(s => Vector2.DistanceSquared(s.Position, person.Position));
+    /// <summary>Something to take, and not yet safe at home.</summary>
+    private bool Worth(Person victim) => victim.Cargo.Amounts.Values.Sum() > Negligible && !bases.IsHome(victim);
 
     private void Run(Person victim, Person robber)
     {
-        if (Home(victim) is not { } home)
+        if (bases.Nearest(victim) is not { } home)
         {
             return;
         }
@@ -153,10 +189,7 @@ public sealed class RobExecutor(World world, INavigator navigator, ILoadCalculat
             cart.Leaving = true;
         }
 
-        var lair = world.Sites.Values
-            .Where(s => s.Kind == "lair" && s.Owner == robber.Owner)
-            .MinBy(s => Vector2.DistanceSquared(s.Position, robber.Position));
-
+        var lair = bases.Nearest(robber);
         foreach (var (resource, amount) in victim.Cargo.Amounts.ToList())
         {
             var taken = new ResourceAmount(resource, Math.Min(amount, loads.Room(robber, resource)));
@@ -180,10 +213,19 @@ public sealed class RobExecutor(World world, INavigator navigator, ILoadCalculat
         Finish(robber, robbing);
 
         // Back to the lair, unless something else comes up on the way.
-        var lair = world.Sites.Values.FirstOrDefault(s => s.Kind == "lair" && s.Owner == robber.Owner);
-        if (lair is not null)
+        if (bases.Nearest(robber) is { } lair)
         {
             navigator.TrySend(robber, lair.Position);
+        }
+    }
+
+    private void Retreat(Person robber, Robbing robbing)
+    {
+        Finish(robber, robbing);
+        if (bases.Nearest(robber) is { } lair && navigator.TrySend(robber, lair.Position))
+        {
+            robber.Pace = rules.FleePace;
+            robber.Current = new Fleeing(null);
         }
     }
 
