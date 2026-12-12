@@ -94,6 +94,8 @@ var consumption = new ConsumptionSystem(world, needs);
 builder.Services.AddHostedService(_ => new GameLoop(
     wander,
     new Simulation(
+        handler,
+        brains,
         new HealthSystem(world, navigator, bases, interruptions),
         guard,
         new WorkSystem(world, executors),
@@ -108,10 +110,8 @@ builder.Services.AddHostedService(_ => new GameLoop(
     clients,
     commands,
     new GameClock(),
-    handler,
     new SpeedMeter(),
-    areas,
-    brains));
+    areas));
 
 var app = builder.Build();
 app.UseWebSockets();
