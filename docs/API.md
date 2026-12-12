@@ -1,6 +1,6 @@
 # API сервера
 
-Состояние на **2026-12-12**, коммит `3e7890f`. Источник правды — код: команды в `Server/JsonCommandReader.cs`,
+Состояние на **2026-12-12**, коммит `0bb917e`. Источник правды — код: команды в `Server/JsonCommandReader.cs`,
 снимки в `Sim/Snapshots/Snapshot.cs`. Если они разошлись с этим файлом, прав код; файл надо обновить.
 
 ## Подключение
@@ -23,6 +23,8 @@
 | `deliver` | `person`, `to`, `resource`, `amount`, `priority`, `from`* | Разовая доставка; без `from` берёт из ближайшего подходящего |
 | `repair` | `person`, `site`, `priority` | Чинить пункт, пока не заработает |
 | `take` | `person`, `vehicle`, `priority` | Пойти и взять стоящую машину |
+| `drive` | `person`, `vehicle`, `site`, `priority` | Отвезти машину к пункту и оставить в ~8 м от него; груз не трогает |
+| `carry` | `person`, `resource`, `amount`, `priority`, `from` или `fromVehicle`, `to` или `toVehicle` | Перенести руками между пунктом и стоящей машиной |
 | `leave` | `person` | Отпустить машину, как только она опустеет |
 | `guard` | `person`, `site`, `priority` | Стоять на посту (стоячая работа) |
 | `unassign` | `person`, `assignment` | Снять назначение по его id |
@@ -61,7 +63,8 @@
 `onPost`; `null`, когда всё спокойно.
 
 `assignments[]`: `id`, `priority`, `resource`, и один из: `route` (носить), `from`/`to`/`amount` (разовая доставка),
-`repair`, `vehicle`, `post`.
+`repair`, `vehicle` (с `to` — отвезти, без — взять), `post`, `fromVehicle`/`toVehicle` (вместо `from`/`to`, когда
+конец переноса — машина). Склад машины в снимке пока не передаётся.
 
 Скорости и позиции не сглаживаются: клиент сам интерполирует между снимками.
 
