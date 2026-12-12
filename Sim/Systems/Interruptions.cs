@@ -12,6 +12,12 @@ public interface IInterruptions
     /// if it is more urgent than the current activity. Returns false and changes nothing otherwise.
     /// </summary>
     bool TryInterrupt(Person person, Activity next);
+
+    /// <summary>
+    /// The same, without the urgency check, for the few cases that are exceptions by design: the player's orders,
+    /// and someone standing under orders who goes for a robber on their own and then returns to standing.
+    /// </summary>
+    void Start(Person person, Activity next);
 }
 
 public sealed class Interruptions : IInterruptions
@@ -26,10 +32,15 @@ public sealed class Interruptions : IInterruptions
             return false;
         }
 
+        Start(person, next);
+        return true;
+    }
+
+    public void Start(Person person, Activity next)
+    {
         person.Path.Clear();
         person.Pace = 1;
         person.Idle = null;
         person.Current = next;
-        return true;
     }
 }

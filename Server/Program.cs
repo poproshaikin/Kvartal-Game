@@ -70,7 +70,7 @@ var bases = new Bases(world);
 var melee = new Melee(world, fight, random);
 var interruptions = new Interruptions();
 var orders = new OrderExecutor(world, navigator, bases, melee, interruptions, robbery, fight);
-var guard = new GuardSystem(world, navigator, loads, bases, melee, orders, robbery, fight);
+var guard = new GuardSystem(world, navigator, loads, bases, melee, orders, interruptions, robbery, fight);
 IWorkExecutor[] executors =
 [
     orders,

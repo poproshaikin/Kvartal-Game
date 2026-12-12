@@ -128,12 +128,11 @@ public sealed class OrderExecutor(
         }
     }
 
-    private static void Begin(Person person, Activity activity, float pace)
+    // Orders override anything, including earlier orders.
+    private void Begin(Person person, Activity activity, float pace)
     {
-        person.Path.Clear();
+        interruptions.Start(person, activity);
         person.Pace = pace;
-        person.Idle = null;
-        person.Current = activity;
     }
 
     public void Alarm(Person target)

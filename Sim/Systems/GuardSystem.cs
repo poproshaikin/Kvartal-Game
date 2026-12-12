@@ -20,6 +20,7 @@ public sealed class GuardSystem(
     IBases bases,
     IMelee melee,
     IOrders orders,
+    IInterruptions interruptions,
     RobberyRules rules,
     MeleeRules fight) : IGuardSystem, IWorkExecutor
 {
@@ -51,10 +52,18 @@ public sealed class GuardSystem(
                 continue;
             }
 
-            guard.Path.Clear();
+            var intercepting = new Intercepting(enemy.Id, guard.Position, holding);
+            // Standing under orders is the one case where a lower urgency may take over: it returns to it after.
+            if (holding)
+            {
+                interruptions.Start(guard, intercepting);
+            }
+            else if (!interruptions.TryInterrupt(guard, intercepting))
+            {
+                continue;
+            }
+
             guard.Pace = rules.ChasePace;
-            guard.Idle = null;
-            guard.Current = new Intercepting(enemy.Id, guard.Position, holding);
         }
     }
 
