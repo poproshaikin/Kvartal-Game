@@ -9,7 +9,8 @@ public interface IHealthSystem
 }
 
 /// <summary>Death, healing at home, and sending the badly hurt there.</summary>
-public sealed class HealthSystem(World world, INavigator navigator, IBases bases) : IHealthSystem
+public sealed class HealthSystem(World world, INavigator navigator, IBases bases, IInterruptions interruptions)
+    : IHealthSystem
 {
     private const double HealedPerSecond = 10.0 / 3600;
 
@@ -34,13 +35,33 @@ public sealed class HealthSystem(World world, INavigator navigator, IBases bases
                 person.Health = Math.Min(Person.FullHealth, person.Health + HealedPerSecond * dt);
             }
 
-            // Only when free: a fight or a flight in progress goes its own way.
-            if (person.Wounded && person.Current is null && bases.Nearest(person) is { } home
-                && navigator.TrySend(person, home.Position))
+            if (bases.Nearest(person) is not { } home)
             {
-                person.Pace = 1;
-                person.Idle = null;
-                person.Current = new Recovering();
+                continue;
+            }
+
+            // Work is dropped at once; a fight, a flight or an order in progress goes its own way.
+            if (person.Wounded && interruptions.TryInterrupt(person, new Recovering())
+                && !navigator.TrySend(person, home.Position))
+            {
+                person.Current = null;
+            }
+
+            if (person.Current is Recovering && bases.IsHome(person))
+            {
+                Unload(person, home);
+            }
+        }
+    }
+
+    // What was carried goes to the stock, and somebody will decide what to do with it.
+    private static void Unload(Person person, Site home)
+    {
+        foreach (var (resource, amount) in person.Cargo.Amounts.ToList())
+        {
+            if (person.Cargo.TryTake([new ResourceAmount(resource, amount)]))
+            {
+                home.Stock.Add(new ResourceAmount(resource, amount));
             }
         }
     }

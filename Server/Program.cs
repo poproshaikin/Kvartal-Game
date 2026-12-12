@@ -94,7 +94,7 @@ var consumption = new ConsumptionSystem(world, needs);
 builder.Services.AddHostedService(_ => new GameLoop(
     wander,
     new Simulation(
-        new HealthSystem(world, navigator, bases),
+        new HealthSystem(world, navigator, bases, interruptions),
         guard,
         new WorkSystem(world, executors),
         new MovementSystem(world),
