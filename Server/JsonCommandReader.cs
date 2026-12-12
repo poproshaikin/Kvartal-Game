@@ -10,7 +10,7 @@ public sealed class JsonCommandReader : ICommandReader
     private sealed record Message(
         string? Type, int? Speed, int? Person, int? Route, string? Resource, int? Priority, int? Assignment,
         int? From, int? To, double? Amount, int? Site, int? Vehicle, string? Reaction,
-        int[]? People, float? X, float? Y, int? Target, int? Keep);
+        int[]? People, float? X, float? Y, int? Target, int? Keep, int? FromVehicle, int? ToVehicle);
 
     public Command? Read(ReadOnlySpan<byte> message, PlayerId player)
     {
@@ -31,7 +31,12 @@ public sealed class JsonCommandReader : ICommandReader
                             new ResourceId(resource),
                             amount),
                         priority),
-                { Type: "repair", Person: { } person, Site: { } site, Priority: { } priority } =>
+                { Type: "drive", Person: { } person, Vehicle: { } vehicle, Site: { } site, Priority: { } priority } =>
+                    new Assign(player, new PersonId(person), new Drive(new VehicleId(vehicle), new SiteId(site)), priority),
+                { Type: "carry", Person: { } person, Resource: { } resource, Amount: { } amount, Priority: { } priority } dto
+                    when At(dto.From, dto.FromVehicle) is { } from && At(dto.To, dto.ToVehicle) is { } to =>
+                    new Assign(player, new PersonId(person), new Carry(from, to, new ResourceId(resource), amount), priority),
+                { Type: "repair",Person: { } person, Site: { } site, Priority: { } priority } =>
                     new Assign(player, new PersonId(person), new Repair(new SiteId(site)), priority),
                 { Type: "take", Person: { } person, Vehicle: { } vehicle, Priority: { } priority } =>
                     new Assign(player, new PersonId(person), new TakeVehicle(new VehicleId(vehicle)), priority),
@@ -58,6 +63,14 @@ public sealed class JsonCommandReader : ICommandReader
             return null;
         }
     }
+
+    // Exactly one of the two names the place.
+    private static Place? At(int? site, int? vehicle) => (site, vehicle) switch
+    {
+        ({ } id, null) => new AtSite(new SiteId(id)),
+        (null, { } id) => new AtVehicle(new VehicleId(id)),
+        _ => null,
+    };
 
     private static PersonId[] Ids(int[] people) => people.Select(id => new PersonId(id)).ToArray();
 }

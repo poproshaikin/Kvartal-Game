@@ -251,15 +251,19 @@ export class PersonPanel implements IView {
   }
 
   private describe(snapshot: Snapshot, a: WorkerSnapshot['assignments'][number]) {
-    if (a.vehicle !== null) return uk.takeCart;
+    if (a.vehicle !== null) return a.to !== null ? uk.driveCart(siteName(snapshot, a.to)) : uk.takeCart;
     if (a.post !== null) return uk.guard;
     if (a.repair !== null) return uk.repair(this.power.nameOf(a.repair));
     const resource = uk.resources[a.resource] ?? a.resource;
     const route = snapshot.routes.find((r) => r.id === a.route);
     if (route) return uk.haul(resource, siteName(snapshot, route.from), siteName(snapshot, route.to));
     const amount = Math.ceil(a.amount ?? 0);
-    if (a.from !== null) return uk.take(resource, amount, siteName(snapshot, a.from), siteName(snapshot, a.to));
-    return uk.deliver(resource, amount, siteName(snapshot, a.to));
+    // Either end of a delivery may be a cart.
+    const end = (site: number | null, cart: number | null) =>
+      cart !== null ? uk.cart : site !== null ? siteName(snapshot, site) : null;
+    const from = end(a.from, a.fromVehicle);
+    const to = end(a.to, a.toVehicle) ?? '';
+    return from !== null ? uk.take(resource, amount, from, to) : uk.deliver(resource, amount, to);
   }
 
   /** What can be ordered: hauling along every route, and one delivery to its destination. */

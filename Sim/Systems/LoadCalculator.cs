@@ -4,17 +4,20 @@ namespace Kvartal.Sim.Systems;
 
 public sealed class LoadCalculator(World world) : ILoadCalculator
 {
-    public double Room(Person person, ResourceId resource)
+    // Pushing a vehicle, what it holds is the limit.
+    public double Room(Person person, ResourceId resource) =>
+        Room(person.Cargo, person.Driving?.Limit ?? person.Limit, resource);
+
+    public double Room(Vehicle vehicle, ResourceId resource) => Room(vehicle.Stock, vehicle.Limit, resource);
+
+    private double Room(Stock held, CarryLimit limit, ResourceId resource)
     {
         double liters = 0, kilograms = 0;
-        foreach (var (id, amount) in person.Cargo.Amounts)
+        foreach (var (id, amount) in held.Amounts)
         {
             liters += amount * world.Resources[id].Liters;
             kilograms += amount * world.Resources[id].Kilograms;
         }
-
-        // Pushing a vehicle, what it holds is the limit.
-        var limit = person.Driving?.Limit ?? person.Limit;
 
         var kind = world.Resources[resource];
         return Math.Max(0, Math.Min(

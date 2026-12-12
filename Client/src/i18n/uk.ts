@@ -41,6 +41,8 @@ export const uk = {
   orderHint: 'ПКМ — іти туди або напасти',
   health: 'здоров’я',
   takeCart: 'взяти візок',
+  cart: 'візок',
+  driveCart: (to: string) => `відвезти візок: → ${to}`,
   leaveCart: 'залишити візок',
   takeHint: 'клік по візку — взяти його',
   repair:(name: string) => `полагодити: ${name}`,
@@ -66,5 +68,6 @@ export const uk = {
     NoPath: 'нема дороги',
     NoRoom: 'склад повний',
     NoMaterials: 'нема матеріалів',
+    VehicleBusy: 'візок зайнятий',
   } as Record<string, string>,
 };

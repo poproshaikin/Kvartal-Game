@@ -24,6 +24,13 @@ public sealed record Guard(SiteId Post) : Work
 /// <summary>One-off: go to a standing vehicle and take it.</summary>
 public sealed record TakeVehicle(VehicleId Vehicle) : Work;
 
+/// <summary>One-off: take a vehicle to a site and park it there. Its load stays untouched.</summary>
+public sealed record Drive(VehicleId Vehicle, SiteId To) : Work;
+
+/// <summary>One-off: move this much by hand between two places, either of which may be a parked vehicle.</summary>
+/// <param name="Amount">What is still left to move.</param>
+public sealed record Carry(Place From, Place To, ResourceId Resource, double Amount) : Work;
+
 /// <summary>One-off: repair a broken site until it works.</summary>
 public sealed record Repair(SiteId Site) : Work;
 

@@ -133,10 +133,27 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
             && order.From != order.To
             && world.Sites.ContainsKey(order.To)
             && (order.From is not { } from || world.Sites.ContainsKey(from)),
+        Drive drive => Usable(player, drive.Vehicle) && world.Sites.ContainsKey(drive.To),
+        Carry order => order.Amount > 0
+            && order.From != order.To
+            && world.Resources.ContainsKey(order.Resource)
+            && Exists(player, order.From)
+            && Exists(player, order.To),
         Repair repair => world.Sites.TryGetValue(repair.Site, out var site) && site.Broken,
         Guard guard => Post(player, guard.Post) is not null,
         _ => false,
     };
+
+    private bool Exists(PlayerId player, Place place) => place switch
+    {
+        AtSite site => world.Sites.ContainsKey(site.Site),
+        AtVehicle vehicle => Usable(player, vehicle.Vehicle),
+        _ => false,
+    };
+
+    // Somebody else's vehicle is not the player's to drive or to rummage in.
+    private bool Usable(PlayerId player, VehicleId id) =>
+        world.Vehicles.TryGetValue(id, out var vehicle) && (vehicle.Owner is null || vehicle.Owner == player);
 
     private List<Person> Own(PlayerId player, IReadOnlyList<PersonId> ids) =>
         ids.Select(id => Own(player, id)).OfType<Person>().ToList();

@@ -6,7 +6,7 @@ namespace Kvartal.Sim.Systems;
 
 /// <summary>
 /// Takes something from one place and brings it to another. Standing hauling along a route and one-off
-/// deliveries differ in what they ask first and in how they end, not in the carrying.
+/// orders differ in what they ask first and in how they end, not in the carrying.
 /// </summary>
 public sealed class CarryExecutor(
     World world, INavigator navigator, IPlaces places, IInfluenceSystem influence, ILoadCalculator loads)
@@ -15,25 +15,30 @@ public sealed class CarryExecutor(
     // Amounts are fractional, so "all delivered" needs a tolerance.
     private const double Negligible = 1e-6;
 
-    public bool Handles(Work work) => work is Haul or Deliver;
+    // A vehicle farther than this from where the person arrived has been moved meanwhile, meters.
+    private const float Beside = 1;
+
+    public bool Handles(Work work) => work is Haul or Deliver or Carry;
 
     public bool Handles(Activity activity) => activity is Carrying;
 
     public float DistanceTo(Person person, Work work)
     {
-        var from = work switch
+        Place? from = work switch
         {
-            Haul haul => world.Sites[world.Routes[haul.Route].From],
-            Deliver order => Source(person, order),
+            Haul haul => new AtSite(world.Routes[haul.Route].From),
+            Deliver order => Source(person, order) is { } source ? new AtSite(source.Id) : null,
+            Carry order => order.From,
             _ => null,
         };
-        return from is null ? float.MaxValue : Vector2.Distance(person.Position, from.Position);
+        return from is null ? float.MaxValue : Vector2.Distance(person.Position, places.Position(from));
     }
 
     public IdleReason? TryStart(Person person, Assignment assignment) => assignment.Work switch
     {
         Haul haul => StartHaul(person, assignment, haul),
         Deliver order => StartDeliver(person, assignment, order),
+        Carry order => StartCarry(person, assignment, order),
         _ => IdleReason.NoAssignments,
     };
 
@@ -46,6 +51,14 @@ public sealed class CarryExecutor(
         }
 
         var carrying = (Carrying)person.Current!;
+        var here = carrying.Stage == HaulStage.ToSource ? carrying.From : carrying.To;
+        if (here is AtVehicle && (!Standing(here) || Vector2.Distance(person.Position, places.Position(here)) > Beside))
+        {
+            // Somebody moved it: start over.
+            person.Current = null;
+            return;
+        }
+
         if (carrying.Stage == HaulStage.ToSource)
         {
             Load(person, carrying);
@@ -80,7 +93,8 @@ public sealed class CarryExecutor(
         // Something left in hands from before goes to the destination first.
         if (person.Cargo.Get(haul.Resource) > 0)
         {
-            return Begin(person, assignment, to, to, haul.Resource, HaulStage.ToDestination);
+            var there = new AtSite(to.Id);
+            return Begin(person, assignment, there, there, haul.Resource, HaulStage.ToDestination);
         }
 
         if (!to.Targets.TryGetValue(haul.Resource, out var target))
@@ -110,7 +124,7 @@ public sealed class CarryExecutor(
             return IdleReason.SourceEmpty;
         }
 
-        return Begin(person, assignment, from, to, haul.Resource, HaulStage.ToSource);
+        return Begin(person, assignment, new AtSite(from.Id), new AtSite(to.Id), haul.Resource, HaulStage.ToSource);
     }
 
     private IdleReason? StartDeliver(Person person, Assignment assignment, Deliver order)
@@ -121,10 +135,12 @@ public sealed class CarryExecutor(
             return IdleReason.NoRoom;
         }
 
+        var there = new AtSite(to.Id);
+
         // Already holding some: bring it straight away. The source does not matter on the way to the destination.
         if (person.Cargo.Get(order.Resource) > 0)
         {
-            return Begin(person, assignment, to, to, order.Resource, HaulStage.ToDestination);
+            return Begin(person, assignment, there, there, order.Resource, HaulStage.ToDestination);
         }
 
         if (Source(person, order) is not { } source)
@@ -132,19 +148,45 @@ public sealed class CarryExecutor(
             return IdleReason.SourceEmpty;
         }
 
-        return Begin(person, assignment, source, to, order.Resource, HaulStage.ToSource);
+        return Begin(person, assignment, new AtSite(source.Id), there, order.Resource, HaulStage.ToSource);
+    }
+
+    private IdleReason? StartCarry(Person person, Assignment assignment, Carry order)
+    {
+        // A vehicle on the move, the person's own included, can be neither loaded nor unloaded.
+        if (!Standing(order.From) || !Standing(order.To))
+        {
+            return IdleReason.VehicleBusy;
+        }
+
+        if (Room(order.To, order.Resource) <= 0)
+        {
+            return IdleReason.NoRoom;
+        }
+
+        if (person.Cargo.Get(order.Resource) > 0)
+        {
+            return Begin(person, assignment, order.To, order.To, order.Resource, HaulStage.ToDestination);
+        }
+
+        if (places.Stock(order.From).Get(order.Resource) <= 0)
+        {
+            return IdleReason.SourceEmpty;
+        }
+
+        return Begin(person, assignment, order.From, order.To, order.Resource, HaulStage.ToSource);
     }
 
     private IdleReason? Begin(
-        Person person, Assignment assignment, Site from, Site to, ResourceId resource, HaulStage stage)
+        Person person, Assignment assignment, Place from, Place to, ResourceId resource, HaulStage stage)
     {
         var goal = stage == HaulStage.ToSource ? from : to;
-        if (!navigator.TrySend(person, goal.Position))
+        if (!navigator.TrySend(person, places.Position(goal)))
         {
             return IdleReason.NoPath;
         }
 
-        person.Current = new Carrying(assignment.Id, new AtSite(from.Id), new AtSite(to.Id), resource, stage);
+        person.Current = new Carrying(assignment.Id, from, to, resource, stage);
         return null;
     }
 
@@ -154,6 +196,8 @@ public sealed class CarryExecutor(
         var left = Find(person, carrying.Assignment) switch
         {
             { Work: Deliver order } => order.Amount,
+            // Not more than the vehicle will take.
+            { Work: Carry order } => Math.Min(order.Amount, Room(carrying.To, carrying.Resource)),
             { Work: Haul } => double.MaxValue,
             _ => 0,
         };
@@ -183,8 +227,9 @@ public sealed class CarryExecutor(
     private void Unload(Person person, Carrying carrying)
     {
         var cargo = new ResourceAmount(carrying.Resource, person.Cargo.Get(carrying.Resource));
+        var fits = Math.Min(cargo.Amount, Room(carrying.To, carrying.Resource));
         // What does not fit stays in hands.
-        var added = places.Stock(carrying.To).Add(cargo);
+        var added = places.Stock(carrying.To).Add(cargo with { Amount = fits });
         if (places.SiteOf(carrying.To) is { } site)
         {
             influence.Delivered(site.Id, person.Owner, carrying.Resource, added);
@@ -194,22 +239,40 @@ public sealed class CarryExecutor(
         person.Current = null;
 
         // A one-off order counts down; it may also have been taken away while the load was on the way.
-        if (Find(person, carrying.Assignment) is not { Work: Deliver order } assignment)
+        if (Find(person, carrying.Assignment) is not { } assignment)
+        {
+            return;
+        }
+
+        Work? rest = assignment.Work switch
+        {
+            Deliver order => order with { Amount = order.Amount - added },
+            Carry order => order with { Amount = order.Amount - added },
+            _ => null,
+        };
+        if (rest is null)
         {
             return;
         }
 
         var index = person.Assignments.IndexOf(assignment);
-        var left = order.Amount - added;
-        if (left <= Negligible)
+        if (rest is Deliver { Amount: <= Negligible } or Carry { Amount: <= Negligible })
         {
             person.Assignments.RemoveAt(index);
         }
         else
         {
-            person.Assignments[index] = assignment with { Work = order with { Amount = left } };
+            person.Assignments[index] = assignment with { Work = rest };
         }
     }
+
+    // Sites limit themselves inside their stock; a vehicle is limited by what it can bear.
+    private double Room(Place place, ResourceId resource) => place is AtVehicle vehicle
+        ? loads.Room(world.Vehicles[vehicle.Vehicle], resource)
+        : places.Stock(place).Room(resource);
+
+    private bool Standing(Place place) =>
+        place is not AtVehicle vehicle || world.DriverOf(world.Vehicles[vehicle.Vehicle]) is null;
 
     private double InTransit(SiteId destination, ResourceId resource)
     {

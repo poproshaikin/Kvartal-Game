@@ -31,7 +31,7 @@ export interface WorkerSnapshot {
   onThreat: Reaction;
   danger: 'threatened' | 'fleeing' | 'fighting' | 'recovering' | 'moving' | 'holding' | 'attacking' | 'intercepting' | 'toPost' | 'onPost' | null;
   health: number;
-  assignments: { id: number; priority: number; resource: string; route: number | null; from: number | null; to: number | null; amount: number | null; repair: number | null; vehicle: number | null; post: number | null }[];
+  assignments: { id: number; priority: number; resource: string; route: number | null; from: number | null; to: number | null; amount: number | null; repair: number | null; vehicle: number | null; post: number | null; fromVehicle: number | null; toVehicle: number | null }[];
 }
 
 export interface Snapshot {
@@ -78,6 +78,8 @@ export type Command =
   | { type: 'deliver'; person: number; from?: number; to: number; resource: string; amount: number; priority: number }
   | { type: 'repair'; person: number; site: number; priority: number }
   | { type: 'take'; person: number; vehicle: number; priority: number }
+  | { type: 'drive'; person: number; vehicle: number; site: number; priority: number }
+  | { type: 'carry'; person: number; from?: number; fromVehicle?: number; to?: number; toVehicle?: number; resource: string; amount: number; priority: number }
   | { type: 'leave'; person: number }
   | { type: 'reaction'; person: number; reaction: Reaction }
   | { type: 'move'; people: number[]; x: number; y: number }

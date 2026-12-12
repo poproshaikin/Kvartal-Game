@@ -97,6 +97,12 @@ public sealed class SnapshotBuilder(
             From: order.From?.Value, To: order.To.Value, Amount: order.Amount),
         TakeVehicle take => new AssignmentSnapshot(
             assignment.Id.Value, assignment.Priority, "", Vehicle: take.Vehicle.Value),
+        Drive drive => new AssignmentSnapshot(
+            assignment.Id.Value, assignment.Priority, "", To: drive.To.Value, Vehicle: drive.Vehicle.Value),
+        Carry order => new AssignmentSnapshot(
+            assignment.Id.Value, assignment.Priority, order.Resource.Value,
+            From: (order.From as AtSite)?.Site.Value, To: (order.To as AtSite)?.Site.Value, Amount: order.Amount,
+            FromVehicle: (order.From as AtVehicle)?.Vehicle.Value, ToVehicle: (order.To as AtVehicle)?.Vehicle.Value),
         Guard guard => new AssignmentSnapshot(
             assignment.Id.Value, assignment.Priority, "", Post: guard.Post.Value),
         // No resource is involved in a repair.

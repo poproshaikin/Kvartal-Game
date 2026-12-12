@@ -48,6 +48,12 @@ public sealed record Fetching(AssignmentId Assignment, VehicleId Vehicle) : Acti
     public override Urgency Urgency => Urgency.Routine;
 }
 
+/// <summary>Going for a vehicle, then taking it to where it is to be parked.</summary>
+public sealed record Relocating(AssignmentId Assignment, VehicleId Vehicle, SiteId To) : Activity
+{
+    public override Urgency Urgency => Urgency.Routine;
+}
+
 /// <param name="Threatening">How long the victim has been held, seconds.</param>
 public sealed record Robbing(AssignmentId Assignment, PersonId Victim, double Threatening) : Activity
 {

@@ -62,7 +62,10 @@ public sealed record WorkerSnapshot(
     double Health,
     IReadOnlyList<AssignmentSnapshot> Assignments);
 
-/// <summary>A standing haul has a route; a one-off delivery has a destination and an amount.</summary>
+/// <summary>
+/// A standing haul has a route; a one-off delivery has a destination and an amount. A drive has a vehicle and a
+/// destination; carrying to or from a vehicle names it in place of the site.
+/// </summary>
 public sealed record AssignmentSnapshot(
     int Id,
     int Priority,
@@ -73,4 +76,6 @@ public sealed record AssignmentSnapshot(
     double? Amount = null,
     int? Repair = null,
     int? Vehicle = null,
-    int? Post = null);
+    int? Post = null,
+    int? FromVehicle = null,
+    int? ToVehicle = null);

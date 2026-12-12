@@ -9,4 +9,7 @@ public enum IdleReason
     NoPath,
     NoRoom,
     NoMaterials,
+
+    /// <summary>The vehicle the work needs is being driven.</summary>
+    VehicleBusy,
 }
