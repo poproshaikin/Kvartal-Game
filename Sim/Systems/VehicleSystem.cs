@@ -9,18 +9,13 @@ public sealed class VehicleSystem(World world) : IVehicleSystem
 
     public void Step()
     {
-        foreach (var vehicle in world.Vehicles.Values)
+        foreach (var driver in world.People.Values.Where(p => p.Driving is not null))
         {
-            if (vehicle.Holder is not { } id)
+            var vehicle = driver.Driving!;
+            vehicle.Position = driver.Position;
+            if (vehicle.Leaving && vehicle.Stock.Amounts.Values.Sum() <= Negligible)
             {
-                continue;
-            }
-
-            var holder = world.People[id];
-            vehicle.Position = holder.Position;
-            if (vehicle.Leaving && holder.Cargo.Amounts.Values.Sum() <= Negligible)
-            {
-                vehicle.Holder = null;
+                driver.Driving = null;
                 vehicle.Leaving = false;
             }
         }

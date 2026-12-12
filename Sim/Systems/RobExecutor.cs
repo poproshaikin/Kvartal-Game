@@ -176,14 +176,7 @@ public sealed class RobExecutor(
 
     private void Take(Person robber, Person victim)
     {
-        var cart = world.Vehicles.Values.FirstOrDefault(v => v.Holder == victim.Id);
-        if (cart is not null && world.Vehicles.Values.All(v => v.Holder != robber.Id))
-        {
-            cart.Holder = robber.Id;
-            // Left at the lair once unloaded.
-            cart.Leaving = true;
-        }
-
+        // Only the goods are taken; a cart stays with its driver.
         var lair = bases.Nearest(robber);
         foreach (var (resource, amount) in victim.Cargo.Amounts.ToList())
         {

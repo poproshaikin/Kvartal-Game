@@ -43,7 +43,15 @@ public sealed class Person
     /// <summary>Seconds until the next strike.</summary>
     public double StrikeIn { get; set; }
 
-    public Stock Cargo { get; } = new();
-    /// <summary>What these hands can carry; a cart will change it.</summary>
+    /// <summary>What is carried in the hands, when no vehicle is driven.</summary>
+    public Stock Hands { get; } = new();
+
+    /// <summary>The vehicle this person drives, if any. It moves with them and holds what they transport.</summary>
+    public Vehicle? Driving { get; set; }
+
+    /// <summary>Where what this person transports lies: in the vehicle they drive, otherwise in the hands.</summary>
+    public Stock Cargo => Driving?.Stock ?? Hands;
+
+    /// <summary>What these hands can carry; a vehicle changes it.</summary>
     public CarryLimit Limit { get; set; } = new(40, 20);
 }

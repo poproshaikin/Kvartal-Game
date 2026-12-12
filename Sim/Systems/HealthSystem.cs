@@ -41,10 +41,13 @@ public sealed class HealthSystem(World world, INavigator navigator, IBases bases
             }
 
             // Work is dropped at once; a fight, a flight or an order in progress goes its own way.
-            if (person.Wounded && interruptions.TryInterrupt(person, new Recovering())
-                && !navigator.TrySend(person, home.Position))
+            if (person.Wounded && interruptions.TryInterrupt(person, new Recovering()))
             {
-                person.Current = null;
+                Leave(person);
+                if (!navigator.TrySend(person, home.Position))
+                {
+                    person.Current = null;
+                }
             }
 
             if (person.Current is Recovering && bases.IsHome(person))
@@ -54,12 +57,22 @@ public sealed class HealthSystem(World world, INavigator navigator, IBases bases
         }
     }
 
-    // What was carried goes to the stock, and somebody will decide what to do with it.
+    // A vehicle stands where it is, with everything it holds.
+    private static void Leave(Person person)
+    {
+        if (person.Driving is { } vehicle)
+        {
+            vehicle.Leaving = false;
+            person.Driving = null;
+        }
+    }
+
+    // What was carried in the hands goes to the stock, and the player decides what to do with it.
     private static void Unload(Person person, Site home)
     {
-        foreach (var (resource, amount) in person.Cargo.Amounts.ToList())
+        foreach (var (resource, amount) in person.Hands.Amounts.ToList())
         {
-            if (person.Cargo.TryTake([new ResourceAmount(resource, amount)]))
+            if (person.Hands.TryTake([new ResourceAmount(resource, amount)]))
             {
                 home.Stock.Add(new ResourceAmount(resource, amount));
             }
@@ -75,19 +88,13 @@ public sealed class HealthSystem(World world, INavigator navigator, IBases bases
             Kind = "body",
             Position = person.Position,
         };
-        foreach (var (resource, amount) in person.Cargo.Amounts)
+        foreach (var (resource, amount) in person.Hands.Amounts)
         {
             body.Stock.Add(new ResourceAmount(resource, amount));
         }
 
         world.Sites.Add(body.Id, body);
-
-        foreach (var vehicle in world.Vehicles.Values.Where(v => v.Holder == person.Id))
-        {
-            vehicle.Holder = null;
-            vehicle.Leaving = false;
-        }
-
+        Leave(person);
         world.People.Remove(person.Id);
     }
 }

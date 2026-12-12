@@ -117,7 +117,7 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
             return;
         }
 
-        foreach (var vehicle in world.Vehicles.Values.Where(v => v.Holder == person.Id))
+        if (person.Driving is { } vehicle)
         {
             vehicle.Leaving = true;
         }
@@ -127,7 +127,7 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
     {
         // Only strangers who belong to somebody: passers-by are left alone.
         Rob rob => world.People.TryGetValue(rob.Victim, out var victim) && victim.Owner is { } owner && owner != player,
-        TakeVehicle take => world.Vehicles.TryGetValue(take.Vehicle, out var vehicle) && vehicle.Holder is null,
+        TakeVehicle take => world.Vehicles.TryGetValue(take.Vehicle, out var vehicle) && world.DriverOf(vehicle) is null,
         Haul haul => world.Routes.ContainsKey(haul.Route),
         Deliver order => order.Amount > 0
             && order.From != order.To

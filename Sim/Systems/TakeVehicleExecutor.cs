@@ -15,9 +15,10 @@ public sealed class TakeVehicleExecutor(World world, INavigator navigator) : IWo
     public IdleReason? TryStart(Person person, Assignment assignment)
     {
         var vehicle = world.Vehicles[((TakeVehicle)assignment.Work).Vehicle];
-        if (vehicle.Holder is not null || world.Vehicles.Values.Any(v => v.Holder == person.Id))
+        if (world.DriverOf(vehicle) is not null || person.Driving is not null
+            || person.Hands.Amounts.Values.Sum() > 1e-6)
         {
-            // Somebody has it, or these hands are taken: the order is moot.
+            // Somebody has it, or this one already drives or carries something: the order is moot.
             person.Assignments.Remove(assignment);
             return IdleReason.NoAssignments;
         }
@@ -41,9 +42,9 @@ public sealed class TakeVehicleExecutor(World world, INavigator navigator) : IWo
 
         var fetching = (Fetching)person.Current!;
         var vehicle = world.Vehicles[fetching.Vehicle];
-        if (vehicle.Holder is null)
+        if (world.DriverOf(vehicle) is null && person.Driving is null)
         {
-            vehicle.Holder = person.Id;
+            person.Driving = vehicle;
             vehicle.Leaving = false;
         }
 

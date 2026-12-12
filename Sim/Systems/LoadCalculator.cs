@@ -14,7 +14,7 @@ public sealed class LoadCalculator(World world) : ILoadCalculator
         }
 
         // Pushing a vehicle, what it holds is the limit.
-        var limit = world.Vehicles.Values.FirstOrDefault(v => v.Holder == person.Id)?.Limit ?? person.Limit;
+        var limit = person.Driving?.Limit ?? person.Limit;
 
         var kind = world.Resources[resource];
         return Math.Max(0, Math.Min(

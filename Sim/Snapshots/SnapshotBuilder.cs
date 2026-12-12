@@ -74,7 +74,7 @@ public sealed class SnapshotBuilder(
             .ToArray();
 
         var vehicles = world.Vehicles.Values
-            .Select(v => new VehicleSnapshot(v.Id.Value, v.Kind, v.Position.X, v.Position.Y, v.Holder?.Value))
+            .Select(v => new VehicleSnapshot(v.Id.Value, v.Kind, v.Position.X, v.Position.Y, world.DriverOf(v)?.Id.Value))
             .ToArray();
 
         var hostiles = world.People.Values

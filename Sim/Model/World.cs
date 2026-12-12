@@ -11,4 +11,6 @@ public sealed class World
     public Dictionary<CommunityId, Community> Communities { get; } = new();
     /// <summary>Ids are never reused, so an old command cannot hit a new assignment.</summary>
     public int LastAssignmentId { get; set; }
+
+    public Person? DriverOf(Vehicle vehicle) => People.Values.FirstOrDefault(p => p.Driving == vehicle);
 }

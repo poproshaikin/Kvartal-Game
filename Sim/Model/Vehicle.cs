@@ -4,7 +4,10 @@ namespace Kvartal.Sim.Model;
 
 public readonly record struct VehicleId(int Value);
 
-/// <summary>A thing in the world that lets a person carry more: a cart for now.</summary>
+/// <summary>
+/// A thing in the world that lets a person carry more: a cart for now. It is its own entity with its own stock;
+/// a person drives it (<see cref="Person.Driving"/>) and it moves with them.
+/// </summary>
 public sealed class Vehicle
 {
     public required VehicleId Id { get; init; }
@@ -15,12 +18,12 @@ public sealed class Vehicle
     public required CarryLimit Limit { get; init; }
     public PlayerId? Owner { get; init; }
 
+    /// <summary>What it carries.</summary>
+    public Stock Stock { get; } = new();
+
     /// <summary>Where it stands, or where it is being pushed.</summary>
     public Vector2 Position { get; set; }
 
-    /// <summary>Null while it stands.</summary>
-    public PersonId? Holder { get; set; }
-
-    /// <summary>The holder is to leave it as soon as their hands are free of cargo.</summary>
+    /// <summary>The driver is to leave it as soon as it is empty.</summary>
     public bool Leaving { get; set; }
 }
