@@ -14,6 +14,7 @@ public sealed class RobExecutor(
     ILoadCalculator loads,
     IBases bases,
     IMelee melee,
+    IInterruptions interruptions,
     RobberyRules rules,
     MeleeRules fight) : IWorkExecutor
 {
@@ -84,7 +85,7 @@ public sealed class RobExecutor(
 
         var wantsToRun = victim.OnThreat == Reaction.Flee
                          || (victim.OnThreat == Reaction.Fight && melee.Scared(victim));
-        if (distance <= rules.Alarm && wantsToRun && victim.Current is not (Fleeing or Threatened or Recovering or Moving))
+        if (distance <= rules.Alarm && wantsToRun)
         {
             Run(victim, robber);
         }
@@ -110,10 +111,7 @@ public sealed class RobExecutor(
 
         robber.Path.Clear();
         // Someone under orders keeps to them: loses the load, but is not stopped.
-        if (victim.Current is not (Threatened or Moving))
-        {
-            Stop(victim, new Threatened(robber.Id));
-        }
+        interruptions.TryInterrupt(victim, new Threatened(robber.Id));
 
         var threatening = robbing.Threatening + dt;
         if (threatening < rules.ThreatSeconds)
@@ -145,12 +143,17 @@ public sealed class RobExecutor(
     {
         var defenders = world.People.Values
             .Where(p => p.Owner == victim.Owner && (p.OnThreat == Reaction.Fight || p.Current is Guarding)
-                        && p.Current is not (Fighting or Moving or Attacking or Intercepting)
                         && Vector2.Distance(p.Position, victim.Position) <= fight.Support && !melee.Scared(p))
             .ToList();
         foreach (var defender in defenders)
         {
-            Stop(defender, new Fighting());
+            // The victim stops being held the moment they start to fight back.
+            if (defender.Current is Threatened)
+            {
+                defender.Current = null;
+            }
+
+            interruptions.TryInterrupt(defender, new Fighting());
         }
     }
 
@@ -164,20 +167,11 @@ public sealed class RobExecutor(
             return;
         }
 
-        Stop(victim, new Fleeing(robber.Id));
-        if (navigator.TrySend(victim, home.Position))
+        // Whatever the victim was doing is dropped; what is in their hands stays there.
+        if (interruptions.TryInterrupt(victim, new Fleeing(robber.Id)) && navigator.TrySend(victim, home.Position))
         {
             victim.Pace = rules.FleePace;
         }
-    }
-
-    // Whatever the victim was doing is dropped; what is in their hands stays there.
-    private static void Stop(Person victim, Activity instead)
-    {
-        victim.Path.Clear();
-        victim.Pace = 1;
-        victim.Idle = null;
-        victim.Current = instead;
     }
 
     private void Take(Person robber, Person victim)

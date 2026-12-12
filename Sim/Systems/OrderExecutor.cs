@@ -25,6 +25,7 @@ public sealed class OrderExecutor(
     INavigator navigator,
     IBases bases,
     IMelee melee,
+    IInterruptions interruptions,
     RobberyRules rules,
     MeleeRules fight) : IWorkExecutor, IOrders
 {
@@ -138,21 +139,18 @@ public sealed class OrderExecutor(
     public void Alarm(Person target)
     {
         var side = world.People.Values
-            .Where(p => p.Owner == target.Owner
-                        && p.Current is not (Fighting or Attacking or Intercepting or Moving or Fleeing or Robbing or Recovering or Threatened)
-                        && Vector2.Distance(p.Position, target.Position) <= fight.Support)
+            .Where(p => p.Owner == target.Owner && Vector2.Distance(p.Position, target.Position) <= fight.Support)
             .ToList();
         foreach (var person in side)
         {
             if ((person.OnThreat == Reaction.Fight || person.Current is Guarding) && !melee.Scared(person))
             {
-                Begin(person, new Fighting(), 1);
+                interruptions.TryInterrupt(person, new Fighting());
             }
-            else if (bases.Nearest(person) is { } home && navigator.TrySend(person, home.Position))
+            else if (bases.Nearest(person) is { } home && interruptions.TryInterrupt(person, new Fleeing(null)))
             {
+                navigator.TrySend(person, home.Position);
                 person.Pace = rules.FleePace;
-                person.Idle = null;
-                person.Current = new Fleeing(null);
             }
         }
     }

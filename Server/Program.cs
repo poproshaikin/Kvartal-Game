@@ -68,7 +68,8 @@ var robbery = new RobberyRules(Reach: 3, Alarm: 15, ThreatSeconds: 5, Chase: 150
 var fight = new MeleeRules(Reach: 3, Damage: 16, Interval: 1, HitChance: 0.7, Support: 20);
 var bases = new Bases(world);
 var melee = new Melee(world, fight, random);
-var orders = new OrderExecutor(world, navigator, bases, melee, robbery, fight);
+var interruptions = new Interruptions();
+var orders = new OrderExecutor(world, navigator, bases, melee, interruptions, robbery, fight);
 var guard = new GuardSystem(world, navigator, loads, bases, melee, orders, robbery, fight);
 IWorkExecutor[] executors =
 [
@@ -79,7 +80,7 @@ IWorkExecutor[] executors =
     new RepairExecutor(world, navigator, influence, loads),
     new TakeVehicleExecutor(world, navigator),
     new GuardPostExecutor(world, navigator),
-    new RobExecutor(world, navigator, loads, bases, melee, robbery, fight),
+    new RobExecutor(world, navigator, loads, bases, melee, interruptions, robbery, fight),
     new EscapeExecutor(world, navigator, bases, melee, robbery, fight),
 ];
 var handler = new AssignmentCommandHandler(world, executors, orders);
