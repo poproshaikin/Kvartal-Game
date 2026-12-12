@@ -75,8 +75,7 @@ IWorkExecutor[] executors =
 [
     orders,
     guard,
-    new HaulExecutor(world, navigator, influence, loads),
-    new DeliverExecutor(world, navigator, influence, loads),
+    new CarryExecutor(world, navigator, new Places(world), influence, loads),
     new RepairExecutor(world, navigator, influence, loads),
     new TakeVehicleExecutor(world, navigator),
     new GuardPostExecutor(world, navigator),

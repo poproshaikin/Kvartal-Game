@@ -35,13 +35,9 @@ public abstract record Activity
     public abstract Urgency Urgency { get; }
 }
 
-public sealed record Hauling(Haul Haul, HaulStage Stage) : Activity
-{
-    public override Urgency Urgency => Urgency.Routine;
-}
-
-/// <summary>The source is chosen when the trip starts.</summary>
-public sealed record Delivering(AssignmentId Assignment, SiteId From, SiteId To, ResourceId Resource, HaulStage Stage)
+/// <summary>Bringing something from one place to another, for standing hauling or a one-off delivery.</summary>
+/// <param name="From">Chosen when the trip starts.</param>
+public sealed record Carrying(AssignmentId Assignment, Place From, Place To, ResourceId Resource, HaulStage Stage)
     : Activity
 {
     public override Urgency Urgency => Urgency.Routine;
