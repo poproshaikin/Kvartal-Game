@@ -23,7 +23,7 @@ public sealed class AssignmentCommandHandler(World world, IReadOnlyList<IWorkExe
                 person.OnThreat = set.OnThreat;
                 break;
             case PlacePost place:
-                var id = new SiteId(world.Sites.Keys.Max(s => s.Value) + 1);
+                var id = world.NewSiteId();
                 world.Sites.Add(id, new Site
                 {
                     Id = id, Kind = "post", Owner = place.Player, Position = place.Point, Guards = new GuardDuty(),

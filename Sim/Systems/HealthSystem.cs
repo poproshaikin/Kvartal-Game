@@ -84,7 +84,7 @@ public sealed class HealthSystem(World world, INavigator navigator, IBases bases
     {
         var body = new Site
         {
-            Id = new SiteId(world.Sites.Keys.Max(id => id.Value) + 1),
+            Id = world.NewSiteId(),
             Kind = "body",
             Position = person.Position,
         };
